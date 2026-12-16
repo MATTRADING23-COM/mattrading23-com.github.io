@@ -89,6 +89,34 @@ footer{padding:18px clamp(12px,2vw,24px);border-top:1px solid var(--ln);color:va
 .sugg button{font-size:13px;min-height:34px;border-radius:99px}
 #aiF{display:flex;gap:8px;padding:10px;border-top:1px solid var(--ln)}
 #aiIn{flex:1;resize:none;height:44px;font:16px/1.4 Inter,sans-serif;color:var(--ink);background:var(--pn2);border:1px solid var(--ln);border-radius:10px;padding:10px}
+[hidden]{display:none!important}
+nav.tabs{display:flex;flex-wrap:wrap;gap:4px;padding:0 clamp(12px,2vw,24px) 10px}
+.cnt{display:inline-block;min-width:20px;padding:0 6px;border-radius:99px;background:var(--rose);color:#1a0f1f;font-size:12px;font-weight:700;line-height:20px;text-align:center;margin-left:4px}
+nav.tabs .on .cnt{background:#1a0f1f;color:var(--rose)}
+.term{display:grid;grid-template-columns:380px minmax(0,1fr);border-top:1px solid var(--ln)}
+.term>section{padding:14px clamp(12px,2vw,20px);align-content:start}
+.term>section+section{border-left:1px solid var(--ln)}
+@media(max-width:900px){.term{grid-template-columns:minmax(0,1fr)}.term>section+section{border-left:0;border-top:1px solid var(--ln)}}
+#wlBody tr{cursor:pointer}#wlBody tr:hover td{background:var(--pn)}
+#wlBody tr.cur td{background:var(--pn2)}
+#wlBody button{min-height:30px;min-width:28px;padding:0 6px;font-size:13px}
+.wlt th,.wlt td{padding:6px 3px}
+#wlF{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+#wlF select{grid-column:1}
+#wlBody .ed td{cursor:default;background:var(--pn)}
+.nw{display:grid;gap:4px;padding:10px 0;border-bottom:1px solid var(--ln)}
+.nw a{color:var(--ink);text-decoration:none;font-weight:500;font-size:15px}
+.nw a:hover{color:var(--rose)}
+.meta{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px;color:var(--mut)}
+.tag{font-size:12px;padding:0 8px;border-radius:99px;border:1px solid var(--ln);color:var(--mut);line-height:20px}
+.tag.s{color:var(--ink);border-color:var(--dusk)}
+.tag.imp{color:#1a0f1f;background:var(--rose);border-color:var(--rose);font-weight:600}
+.al{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 8px;padding:10px 0;border-bottom:1px solid var(--ln);align-items:center}
+.al .row{gap:4px}.al button{min-height:32px;padding:0 10px;font-size:13px}
+.al.off{opacity:.55}
+#toasts{position:fixed;left:18px;bottom:18px;z-index:30;display:grid;gap:8px;width:min(360px,calc(100vw - 36px))}
+.toast{background:var(--pn2);border:1px solid var(--rose);border-radius:12px;padding:10px 12px;box-shadow:0 10px 30px rgba(0,0,0,.5);font-size:14px}
+.toast b{display:block}
 @media(max-width:600px){#ai{right:0;bottom:0;width:100vw;height:100dvh;border-radius:0}}
 </style>
 </head>
@@ -103,14 +131,17 @@ footer{padding:18px clamp(12px,2vw,24px);border-top:1px solid var(--ln);color:va
     <span id="last" class="price">…</span>
     <span id="chg" class="chg"></span>
     <span id="src" class="badge">yükleniyor</span>
+    <button id="addWl" type="button">+ Takibe al</button>
+    <button id="addAl" type="button">Alarm kur</button>
   </div>
 </header>
-<div class="bar">
+<nav class="tabs" id="tabs" aria-label="Bölümler"><button data-v="vChart" class="on">Grafik ve strateji</button><button data-v="vTerm">Takip listesi ve haberler<span id="nBadge" class="cnt" hidden></span></button><button data-v="vAlr">Alarmlar ve bildirimler<span id="aBadge" class="cnt" hidden></span></button></nav>
+<div class="bar" id="chartBar">
   <select id="symSel" aria-label="Sembol"></select>
   <input id="symIn" type="text" placeholder="Başka kripto: ör. LINKUSDT" aria-label="Özel sembol" style="width:220px">
   <div class="tfs" id="tfs" role="group" aria-label="Zaman dilimi"></div>
 </div>
-<main>
+<main id="vChart" class="view">
   <div class="charts">
     <div class="wrap"><div id="leg"></div><div id="main"><div id="load">Grafik yükleniyor…</div></div></div>
     <div class="sub" id="pRSI"><span class="lbl">RSI</span></div>
@@ -161,6 +192,66 @@ footer{padding:18px clamp(12px,2vw,24px);border-top:1px solid var(--ln);color:va
     </section>
   </aside>
 </main>
+<div id="vTerm" class="view term" hidden>
+  <section>
+    <div class="row" style="justify-content:space-between"><h2>Takip listesi</h2><span class="note" id="wlUpd"></span></div>
+    <form id="wlF" class="row">
+      <input id="wlSym" type="text" list="symList" placeholder="BTCUSDT, THYAO, AAPL, XAUUSD…" aria-label="Eklenecek sembol" >
+      <select id="wlM" aria-label="Piyasa"><option value="">Piyasa: otomatik</option><option value="0">Kripto</option><option value="1">BIST</option><option value="2">ABD hisseleri</option><option value="3">Forex ve emtia</option></select>
+      <button>Ekle</button>
+    </form>
+    <datalist id="symList"></datalist>
+    <div class="scroll" style="max-height:none"><table class="wlt"><thead><tr><th>Sembol</th><th>Fiyat</th><th>Değişim</th><th>Haber</th><th></th></tr></thead><tbody id="wlBody"></tbody></table></div>
+    <div class="note">Satıra tıklayınca grafiği açılır. Kalem simgesiyle o sembolün haber arama kelimelerini değiştirebilirsin.</div>
+  </section>
+  <section>
+    <div class="row" style="justify-content:space-between"><h2>Haber terminali</h2><span class="note" id="nStat"></span></div>
+    <div class="row">
+      <select id="nfSym" aria-label="Sembol filtresi"></select>
+      <select id="nfLang" aria-label="Haber dili"><option value="tr">Türkçe kaynaklar</option><option value="en">İngilizce kaynaklar</option><option value="all">Tüm diller</option></select>
+      <label><input type="checkbox" id="nfImp"> Yalnızca önemli</label>
+      <button id="nRef" type="button">Yenile</button>
+    </div>
+    <div id="newsList"><div class="note">Haberler yükleniyor…</div></div>
+  </section>
+</div>
+<div id="vAlr" class="view term" hidden>
+  <section>
+    <h2>Yeni alarm</h2>
+    <form id="alF" class="box" novalidate>
+      <div class="row"><select id="alSym" aria-label="Sembol"></select><select id="alTf" aria-label="Zaman dilimi"></select></div>
+      <select id="alType" aria-label="Alarm türü"><option value="price">Fiyat seviyesi</option><option value="chg">Günlük değişim yüzdesi</option><option value="cond">İndikatör koşulu</option><option value="strat">Strateji sinyali</option></select>
+      <div id="alPrice" class="row"><select id="alOp" aria-label="Yön"><option value="&gt;">üstüne çıkınca</option><option value="&lt;">altına inince</option></select><input type="number" id="alVal" step="any" aria-label="Fiyat" style="flex:1"></div>
+      <div id="alChg" class="row" hidden><label>Mutlak değişim en az % <input type="number" id="alPct" step="0.5" min="0.1" value="5"></label></div>
+      <div id="alCond" class="row" hidden></div>
+      <div id="alStr" class="row" hidden><select id="alSt" aria-label="Strateji" style="flex:1"></select><select id="alSig" aria-label="Sinyal"><option value="entry">AL sinyali</option><option value="exit">SAT sinyali</option><option value="both">AL ve SAT</option></select></div>
+      <label class="row note"><input type="checkbox" id="alOnce"> Bir kez çalsın, sonra kapansın</label>
+      <button class="go">Alarm ekle</button>
+      <div class="note" id="alHint">Fiyat alarmları canlı fiyatla, indikatör ve strateji alarmları seçilen zaman diliminin kapanmış son mumuyla dakikada bir kontrol edilir.</div>
+    </form>
+    <h2 style="margin-top:8px">Bildirim ayarları</h2>
+    <div class="box">
+      <div class="row" style="justify-content:space-between"><span id="permTxt" class="note"></span><button id="perm" type="button">Bildirimlere izin ver</button></div>
+      <label class="row note"><input type="checkbox" id="cNews"> Takip listemdeki yeni haberleri bildir</label>
+      <label class="row note"><input type="checkbox" id="cImp"> Yalnızca önemli haberleri bildir</label>
+      <label class="row note"><input type="checkbox" id="cSnd"> Sesli uyarı</label>
+      <button id="tNote" type="button">Deneme bildirimi gönder</button>
+      <div class="note">Bildirimler bu sayfa bir sekmede açıkken çalışır (arka planda da olur). Sayfa tamamen kapalıyken bildirim için sunucu tarafında bir push servisi gerekir.</div>
+    </div>
+    <h2 style="margin-top:8px">Veri vekili (isteğe bağlı)</h2>
+    <div class="box">
+      <div class="row"><input id="cPx" type="url" placeholder="https://…workers.dev" aria-label="Proxy adresi" style="flex:1"><button id="cPxS" type="button">Kaydet</button></div>
+      <div class="note" id="pxStat">Boş bırakılırsa haberler GDELT'ten gelir ve yalnızca kripto canlıdır. Depodaki <b>worker/</b> klasöründeki küçük Cloudflare Worker kurulursa Google Haberler eklenir; BIST, ABD hisseleri, forex ve emtia da canlı fiyat ve alarm alır.</div>
+    </div>
+  </section>
+  <section>
+    <div class="row" style="justify-content:space-between"><h2>Alarmlarım</h2><span class="note" id="alStat"></span></div>
+    <div id="alList"></div>
+    <div class="row" style="justify-content:space-between;margin-top:10px"><h2>Bildirim geçmişi</h2><button id="logX" type="button">Temizle</button></div>
+    <div id="logList"></div>
+  </section>
+</div>
+<div id="toasts" aria-live="polite"></div>
 <button id="aiBtn" hidden>Yapay zeka asistanı</button>
 <div id="ai" hidden role="dialog" aria-label="Yapay zeka asistanı">
   <header><div><h2>Strateji asistanı</h2><div class="note">Sor, açıklasın; iste, stratejini kursun ve test etsin.</div></div><button id="aiX" aria-label="Kapat">×</button></header>
@@ -168,7 +259,7 @@ footer{padding:18px clamp(12px,2vw,24px);border-top:1px solid var(--ln);color:va
     <div class="sugg" id="sugg"></div></div>
   <form id="aiF"><textarea id="aiIn" placeholder="Sorunu ya da stratejini yaz…" aria-label="Mesaj"></textarea><button class="go" style="flex:none" id="aiSend">Gönder</button></form>
 </div>
-<footer>Kripto verisi Binance herkese açık API'sinden canlı gelir. BIST, ABD hisseleri ve forex şimdilik örnek veridir. Canlı veri engellendiğinde (ör. önizleme penceresi) tüm semboller örnek veriyle gösterilir. Yatırım tavsiyesi değildir.</footer>
+<footer>Kripto verisi Binance herkese açık API'sinden canlı gelir. BIST, ABD hisseleri, forex ve emtia, veri vekili kurulmadıkça örnek veridir. Haberler GDELT ve (vekil varsa) Google Haberler'den derlenir. Canlı veri engellendiğinde (ör. önizleme penceresi) tüm semboller örnek veriyle gösterilir. Yatırım tavsiyesi değildir.</footer>
 
 <script src="https://cdn.jsdelivr.net/npm/lightweight-charts@4.2.0/dist/lightweight-charts.standalone.production.js"></script>
 <script>
@@ -176,11 +267,19 @@ footer{padding:18px clamp(12px,2vw,24px);border-top:1px solid var(--ln);color:va
 const $=id=>document.getElementById(id);
 const MARKETS=[
  ['Kripto',[['BTCUSDT',95000],['ETHUSDT',3500],['BNBUSDT',650],['SOLUSDT',200],['XRPUSDT',2.3],['DOGEUSDT',0.35],['AVAXUSDT',40],['ADAUSDT',0.9]],true],
- ['BIST (örnek veri)',[['XU100',10500],['THYAO',300],['ASELS',150],['GARAN',130],['BIMAS',520],['KCHOL',180],['TUPRS',160],['EREGL',28]],false],
- ['ABD hisseleri (örnek veri)',[['AAPL',240],['MSFT',450],['NVDA',150],['TSLA',400],['AMZN',220],['SPY',600]],false],
- ['Forex ve emtia (örnek veri)',[['EURUSD',1.08],['GBPUSD',1.27],['USDTRY',36],['XAUUSD',2650]],false]];
+ ['BIST',[['XU100',10500],['THYAO',300],['ASELS',150],['GARAN',130],['BIMAS',520],['KCHOL',180],['TUPRS',160],['EREGL',28]],false],
+ ['ABD hisseleri',[['AAPL',240],['MSFT',450],['NVDA',150],['TSLA',400],['AMZN',220],['SPY',600]],false],
+ ['Forex ve emtia',[['EURUSD',1.08],['GBPUSD',1.27],['USDTRY',36],['XAUUSD',2650],['XAGUSD',31],['BRENT',75]],false]];
 const TF=[['15m','15dk',900],['30m','30dk',1800],['1h','1s',3600],['4h','4s',14400],['1d','Gün',86400],['1w','Hafta',604800],['1M','Ay',2592000],['1Y','Yıl',31536000]];
-const INFO={};MARKETS.forEach(([g,l,live])=>l.forEach(([s,p])=>INFO[s]={p,live}));
+const INFO={};MARKETS.forEach(([g,l,live],m)=>l.forEach(([s,p])=>INFO[s]={p,live,m}));
+const LS=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}};
+const LSset=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const CM=LS('am.cm',{});/* kullanıcının eklediği sembollerin piyasası */
+const mkt=s=>INFO[s]?INFO[s].m:CM[s]!=null?CM[s]:0;
+const CFG=Object.assign({news:true,imp:true,sound:true,lang:'tr',px:''},LS('am.cfg',{}));
+const PX=()=>String(CFG.px||'').trim().replace(/\/+$/,'');
+const YH={XU100:'XU100.IS',EURUSD:'EURUSD=X',GBPUSD:'GBPUSD=X',USDTRY:'TRY=X',XAUUSD:'GC=F',XAGUSD:'SI=F',BRENT:'BZ=F'};
+const ysym=s=>YH[s]||(mkt(s)===1?s+'.IS':mkt(s)===3&&/^[A-Z]{6}$/.test(s)?s+'=X':s);
 
 let st={sym:'BTCUSDT',tf:'1d'};
 try{Object.assign(st,JSON.parse(localStorage.getItem('am.v1')||'{}'))}catch(e){}
@@ -215,10 +314,20 @@ async function live(sym,tf){
   const j=await r.json();
   const out=j.map(k=>({t:Math.floor(k[0]/1000),o:+k[1],h:+k[2],l:+k[3],c:+k[4],v:+k[5]}));
   return tf==='1Y'?toYear(out):out}
+/* Yahoo Finance verisi, isteğe bağlı vekil (worker/) üzerinden */
+const YI={'15m':['15m','60d'],'30m':['30m','60d'],'1h':['60m','730d'],'4h':['60m','730d',14400],'1d':['1d','10y'],'1w':['1wk','max'],'1M':['1mo','max'],'1Y':['1mo','max']};
+function bucket(a,sec){const o=[];for(const b of a){const k=Math.floor(b.t/sec)*sec,l=o[o.length-1];if(l&&l.t===k){l.h=Math.max(l.h,b.h);l.l=Math.min(l.l,b.l);l.c=b.c;l.v+=b.v}else o.push({...b,t:k})}return o}
+async function yahoo(sym,iv,rg){if(!PX())throw new Error('vekil yok');const r=await fetch(`${PX()}/chart?s=${encodeURIComponent(ysym(sym))}&interval=${iv}&range=${rg}`);if(!r.ok)throw new Error('HTTP '+r.status);
+  const q=(await r.json()).chart.result[0],o=q.indicators.quote[0];let pt=0;
+  const out=(q.timestamp||[]).map((t,i)=>({t,o:o.open[i],h:o.high[i],l:o.low[i],c:o.close[i],v:o.volume[i]||0})).filter(b=>b.c!=null&&b.o!=null&&b.t>pt&&(pt=b.t));
+  return{out,meta:q.meta}}
+async function yChart(sym,tf){const[iv,rg,agg]=YI[tf];let{out}=await yahoo(sym,iv,rg);if(agg)out=bucket(out,agg);if(tf==='1Y')out=toYear(out);if(out.length<2)throw new Error('veri yok');return out}
 let liveOK=true;
+/* canlı veri ya da null (alarmlar örnek veriyle çalışmaz) */
+async function fetchLive(sym,tf){try{return mkt(sym)===0?await live(sym,tf):PX()?await yChart(sym,tf):null}catch(e){return null}}
 async function getData(sym,tf){
-  const isLive=!INFO[sym]||INFO[sym].live;
-  if(isLive&&liveOK){try{return{d:await live(sym,tf),live:true}}catch(e){if(!e.bad)liveOK=false}}
+  if(mkt(sym)===0){if(liveOK){try{return{d:await live(sym,tf),live:true,src:'Binance'}}catch(e){if(!e.bad)liveOK=false}}}
+  else if(PX()){try{return{d:await yChart(sym,tf),live:true,src:'Yahoo'}}catch(e){}}
   return{d:demo(sym,tf),live:false}}
 
 /* ---------- indikatörler ---------- */
@@ -380,17 +489,17 @@ $('tfs').onclick=e=>{const tf=e.target.dataset.tf;if(!tf)return;st.tf=tf;markTF(
 $('symSel').onchange=e=>{st.sym=e.target.value;load()};
 $('symIn').onkeydown=e=>{if(e.key!=='Enter')return;const s=e.target.value.trim().toUpperCase().replace(/[^A-Z0-9]/g,'');if(!s)return;if(!INFO[s]&&![...$('symSel').options].some(o=>o.value===s))$('symSel').insertAdjacentHTML('beforeend',`<option>${s}</option>`);$('symSel').value=s;st.sym=s;e.target.value='';load()};
 document.querySelectorAll('aside .ind input').forEach(el=>el.addEventListener('change',()=>{drawInd();if(!$('res').hidden)runBT()}));
-let timer=null,seq=0;
+let timer=null,seq=0,dataSrc='';
 async function load(){const my=++seq;saveSt();$('sym').textContent=st.sym;$('src').textContent='yükleniyor';$('src').className='badge';
-  const{d,live:isLive}=await getData(st.sym,st.tf);if(my!==seq)return;D=d;
+  const{d,live:isLive,src}=await getData(st.sym,st.tf);if(my!==seq)return;D=d;dataSrc=src;
   candle.setData(D.map((b,i)=>({time:T(i),open:b.o,high:b.h,low:b.l,close:b.c})));
   drawInd();runBT();
   const n=D.length,show=Math.min(n,st.tf==='1Y'||st.tf==='1M'?n:180);mc.timeScale().setVisibleLogicalRange({from:n-show,to:n+2});
   head(isLive);clearInterval(timer);if(isLive)timer=setInterval(refresh,30000)}
 function head(isLive){const n=D.length,b=D[n-1],p=D[n-2]||b,ch=b.c/p.c-1;$('last').textContent=fmt(b.c);
   $('chg').textContent=`${ch>=0?'+':''}${(ch*100).toFixed(2)}%`;$('chg').className='chg '+(ch>=0?'pos':'neg');
-  $('src').textContent=isLive?'canlı · Binance':'örnek veri';$('src').className='badge'+(isLive?' live':'')}
-async function refresh(){try{const d=await live(st.sym,st.tf);const lastT=D[D.length-1].t;D=d;if(d[d.length-1].t!==lastT){load();return}
+  $('src').textContent=isLive?'canlı · '+dataSrc:'örnek veri';$('src').className='badge'+(isLive?' live':'')}
+async function refresh(){try{const d=mkt(st.sym)===0?await live(st.sym,st.tf):await yChart(st.sym,st.tf);const lastT=D[D.length-1].t;D=d;if(d[d.length-1].t!==lastT){load();return}
   const i=D.length-1,b=D[i];candle.update({time:T(i),open:b.o,high:b.h,low:b.l,close:b.c});head(true)}catch(e){}}
 markTF();fillPresets();renderConds();load();
 
@@ -421,7 +530,7 @@ const TOOLS=[
 const SYS=`Sen "Algoritma Masası" sitesindeki Türkçe konuşan teknik analiz ve algoritmik strateji asistanısın. Kullanıcıya her zaman Türkçe, sade ve samimi cevap ver; kısa paragraflar kullan, gerekirse madde işareti ("- ") kullan, tablo kullanma.
 Araçların var: get_chart_state (önce bununla grafiğe bak), set_chart, set_indicators, set_strategy. Kullanıcı bir strateji isterse set_strategy ile kur (sonuç otomatik test edilir), sonra sonuçları (getiri, al-tut, işlem sayısı, kazanma oranı, en büyük düşüş) yorumla ve gerekirse bir iyileştirme dene. Grafik yorumu istenirse get_chart_state ile gerçek değerlere dayan, uydurma.
 Strateji koşulu: {a, ap, op, b, bp}. Operandlar: close, open, high, low, ema(ap=periyot), sma(ap=periyot), rsi(ap=periyot), macd, macds (MACD sinyal), macdh (histogram), st (Supertrend çizgisi; close>st yükseliş trendi demek), bbu/bbm/bbl (Bollinger üst/orta/alt), stk/std (Stokastik K/D), vol (hacim), vsma(ap=periyot, hacim ortalaması), num (sabit sayı, değeri bp'de veya ap'de). Operatörler: ">" , "<", "xa" (yukarı keser), "xb" (aşağı keser). entry ve exit grupları logic "and" ya da "or" alır. sl/tp yüzde, 0 = kullanılmaz. Yalnızca long (alış) işlemi yapılır; giriş sinyal mumunun kapanışındadır.
-Zaman dilimleri: 15m,30m,1h,4h,1d,1w,1M,1Y. Kripto Binance sembolleri (BTCUSDT gibi) canlı olabilir; BIST, ABD hisseleri ve forex şu an örnek veridir, veri kaynağı "örnek veri" ise bunu kısaca belirt.
+Zaman dilimleri: 15m,30m,1h,4h,1d,1w,1M,1Y. Kripto Binance sembolleri (BTCUSDT gibi) canlı olabilir; BIST, ABD hisseleri, forex ve emtia veri vekili kuruluysa Yahoo'dan canlı, değilse örnek veridir; veri kaynağı "örnek veri" ise bunu kısaca belirt.
 Geçmiş performans gelecek garantisi değildir; yatırım tavsiyesi vermezsin, ama bunu her mesajda tekrarlama, gerektiğinde bir kez söyle.`;
 function bubble(cls,text){const d=document.createElement('div');d.className='m '+cls;d.textContent=text;$('msgs').appendChild(d);$('msgs').scrollTop=1e9;return d}
 async function ask(q){if(busy||!sample||!q.trim())return;busy=true;$('sugg')?.remove();bubble('u',q);hist.push({role:'user',content:q});
@@ -438,6 +547,206 @@ $('aiF').onsubmit=e=>{e.preventDefault();if(busy){ctrl&&ctrl.abort();return}cons
 $('aiIn').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('aiF').requestSubmit()}};
 $('msgs').addEventListener('click',e=>{const b=e.target.closest('.sugg button');if(b)ask(b.textContent)});
 (async()=>{try{if(!window.claude||!claude.use)return;sample=await claude.use('sample');if(sample)$('aiBtn').hidden=false}catch(e){}})();
+/* ---------- takip listesi, haber terminali, alarmlar ---------- */
+const TERMS={BTCUSDT:'bitcoin,btc',ETHUSDT:'ethereum',BNBUSDT:'binance,bnb',SOLUSDT:'solana',XRPUSDT:'ripple,xrp',DOGEUSDT:'dogecoin',AVAXUSDT:'avax,avalanche',ADAUSDT:'cardano',
+ XU100:'borsa istanbul,bist 100',THYAO:'türk hava yolları,turkish airlines,thyao',ASELS:'aselsan',GARAN:'garanti bbva,garan',BIMAS:'bim birleşik,bimas',KCHOL:'koç holding,kchol',TUPRS:'tüpraş,tuprs',EREGL:'erdemir,eregl',
+ AAPL:'apple',MSFT:'microsoft',NVDA:'nvidia',TSLA:'tesla',AMZN:'amazon',SPY:'s&p 500,wall street',
+ EURUSD:'eurusd,euro dolar,avrupa merkez bankası,ecb',GBPUSD:'sterlin,pound sterling',USDTRY:'dolar/tl,türk lirası,turkish lira',XAUUSD:'altın fiyat,ons altın,gold price',XAGUSD:'gümüş,silver price',BRENT:'brent petrol,petrol fiyat,oil price'};
+const defTerms=s=>TERMS[s]||s.replace(/(USDT|USDC|FDUSD|TRY|BTC)$/,'').toLowerCase();
+const IMP=['fed','faiz','enflasyon','tcmb','merkez bankasi','sec','etf','bilanco','earnings','temettu','dividend','hack','iflas','bankrupt','dava','lawsuit','sorusturma','ceza','yaptirim','sanction','rekor','record','cokus','crash','plunge','surge','soars','tumbles','sert','halving','onay','approv','birlesme','merger','satin alma','acquisition','acquire','kap','bedelsiz','split','downgrade','upgrade','hedef fiyat','price target','geri alim','buyback','zam','tarife','tariff','savas','war','deprem','kriz','crisis','ihale','sozlesme','contract','guidance','tahmin'];
+const norm=s=>String(s).toLocaleLowerCase('tr').replace(/ı/g,'i').normalize('NFD').replace(/[̀-ͯ]/g,'');
+const impOf=t=>{const n=' '+norm(t).replace(/[^a-z0-9&/ ]+/g,' ')+' ';return IMP.some(k=>n.includes(' '+k))};
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const saveCfg=()=>LSset('am.cfg',CFG);
+let WL=LS('am.wl',null)||['BTCUSDT','ETHUSDT','THYAO','AAPL','XAUUSD'].map(s=>({sym:s,q:defTerms(s)}));
+const saveWL=()=>LSset('am.wl',WL);
+let NEWS=LS('am.news',[]),SEEN=new Set(LS('am.seen',[])),firstNews=!localStorage.getItem('am.seen');
+let ALR=LS('am.alerts',[]),LOG=LS('am.log',[]),QUOTES={};
+let lastSeenNews=LS('am.nview',Date.now());
+
+/* görünümler */
+let view='vChart';
+function show(v){view=v;['vChart','vTerm','vAlr'].forEach(id=>$(id).hidden=id!==v);$('chartBar').hidden=v!=='vChart';
+  document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
+  if(v==='vTerm'){lastSeenNews=Date.now();LSset('am.nview',lastSeenNews);badges();renderWL();renderNews()}
+  if(v==='vAlr'){renderAlerts();renderLog();permUI()}}
+$('tabs').onclick=e=>{const b=e.target.closest('button');if(b)show(b.dataset.v)};
+function badges(){const n=NEWS.filter(x=>x.t>lastSeenNews).length;$('nBadge').hidden=!n;$('nBadge').textContent=n>99?'99+':n;
+  const a=ALR.filter(x=>x.on).length;$('aBadge').hidden=!a;$('aBadge').textContent=a}
+
+/* sembol listeleri */
+function symOpts(){const all=[...new Set([...WL.map(w=>w.sym),...Object.keys(INFO)])];
+  $('symList').innerHTML=Object.keys(INFO).map(s=>`<option value="${s}">`).join('');
+  const cur0=$('alSym').value||st.sym;$('alSym').innerHTML=all.map(s=>`<option>${esc(s)}</option>`).join('');$('alSym').value=all.includes(cur0)?cur0:all[0];
+  const f=$('nfSym').value;$('nfSym').innerHTML='<option value="">Tüm takip listesi</option>'+WL.map(w=>`<option>${esc(w.sym)}</option>`).join('');$('nfSym').value=WL.some(w=>w.sym===f)?f:'';
+  WL.forEach(w=>{if(![...$('symSel').options].some(o=>o.value===w.sym))$('symSel').insertAdjacentHTML('beforeend',`<option>${esc(w.sym)}</option>`)})}
+
+/* takip listesi */
+function addWL(sym,m){sym=String(sym).toUpperCase().replace(/[^A-Z0-9]/g,'');if(!sym)return false;
+  if(m!==''&&m!=null&&!INFO[sym]){CM[sym]=+m;LSset('am.cm',CM)}
+  if(!WL.some(w=>w.sym===sym)){WL.push({sym,q:defTerms(sym)});saveWL()}
+  symOpts();renderWL();refreshQuotes();newsFor([WL.find(w=>w.sym===sym)]);return true}
+$('wlF').onsubmit=e=>{e.preventDefault();if(addWL($('wlSym').value,$('wlM').value)){$('wlSym').value='';$('wlM').value=''}};
+$('addWl').onclick=()=>{addWL(st.sym);$('addWl').textContent='Takipte ✓';setTimeout(()=>$('addWl').textContent='+ Takibe al',1400)};
+let editing=null;
+const pct=v=>v==null?'–':`<span class="${v>=0?'pos':'neg'}">${v>=0?'+':''}${v.toFixed(2)}%</span>`;
+function renderWL(){const day=Date.now()-864e5;
+  $('wlBody').innerHTML=WL.map((w,i)=>{const q=QUOTES[w.sym],n=NEWS.filter(x=>x.syms.includes(w.sym)&&x.t>day).length,imp=NEWS.some(x=>x.syms.includes(w.sym)&&x.t>day&&x.imp);
+    const row=`<tr data-i="${i}" class="${w.sym===st.sym?'cur':''}"><td><b>${esc(w.sym)}</b>${q&&!q.live?' <span class="tag">örnek</span>':''}</td><td>${q?fmt(q.p):'…'}</td><td>${q?pct(q.ch):''}</td><td>${n?`<span class="tag${imp?' imp':''}">${n}</span>`:'<span class="note">0</span>'}</td><td style="white-space:nowrap"><button data-a="ed" aria-label="Haber kelimelerini düzenle">✎</button> <button data-a="del" aria-label="Takipten çıkar">×</button></td></tr>`;
+    return row+(editing===i?`<tr class="ed"><td colspan="5"><div class="row"><input type="text" id="wlQ" value="${esc(w.q)}" aria-label="Haber arama kelimeleri" style="flex:1"><button data-a="sv" data-i="${i}">Kaydet</button></div><div class="note">Virgülle ayır, en az 3 harf. Ör: türk hava yolları, thyao</div></td></tr>`:'')}).join('')||'<tr><td colspan="5" class="note">Takip listen boş.</td></tr>'}
+$('wlBody').onclick=e=>{const b=e.target.closest('button'),tr=e.target.closest('tr');if(!tr)return;
+  if(b&&b.dataset.a==='sv'){const i=+b.dataset.i;WL[i].q=$('wlQ').value.trim()||defTerms(WL[i].sym);saveWL();editing=null;renderWL();NEWS=NEWS.filter(x=>!x.syms.includes(WL[i].sym));newsFor([WL[i]]);return}
+  if(tr.classList.contains('ed'))return;const i=+tr.dataset.i,w=WL[i];if(!w)return;
+  if(b&&b.dataset.a==='del'){WL.splice(i,1);saveWL();editing=null;symOpts();renderWL();renderNews();return}
+  if(b&&b.dataset.a==='ed'){editing=editing===i?null:i;renderWL();if(editing!=null)$('wlQ').focus();return}
+  $('symSel').value=w.sym;st.sym=w.sym;show('vChart');load()};
+
+/* fiyatlar */
+async function binanceQuotes(syms){if(!syms.length)return;
+  const one=async s=>{for(const h of HOSTS){try{const r=await fetch(`${h}/api/v3/ticker/24hr?symbol=${s}`);if(r.ok){const j=await r.json();QUOTES[s]={p:+j.lastPrice,ch:+j.priceChangePercent,live:true};return}if(r.status===400)return}catch(e){}}};
+  for(const h of HOSTS){try{const r=await fetch(`${h}/api/v3/ticker/24hr?symbols=${encodeURIComponent(JSON.stringify(syms))}`);
+    if(r.ok){(await r.json()).forEach(j=>QUOTES[j.symbol]={p:+j.lastPrice,ch:+j.priceChangePercent,live:true});return}
+    if(r.status===400){await Promise.all(syms.map(one));return}}catch(e){}}
+  syms.forEach(s=>{if(!QUOTES[s])demoQuote(s)})}
+function demoQuote(s){const d=demo(s,'1d'),n=d.length;QUOTES[s]={p:d[n-1].c,ch:(d[n-1].c/d[n-2].c-1)*100,live:false}}
+async function yQuote(s){try{const{out,meta}=await yahoo(s,'1d','5d');const p=meta.regularMarketPrice??out[out.length-1].c,pv=out.length>1?out[out.length-2].c:meta.chartPreviousClose;
+  QUOTES[s]={p,ch:pv?(p/pv-1)*100:null,live:true}}catch(e){if(!QUOTES[s]||!QUOTES[s].live)demoQuote(s)}}
+let qBusy=false;
+async function refreshQuotes(){if(qBusy)return;qBusy=true;try{
+  const syms=[...new Set([...WL.map(w=>w.sym),...ALR.filter(a=>a.on&&(a.type==='price'||a.type==='chg')).map(a=>a.sym)])];
+  const cr=syms.filter(s=>mkt(s)===0),ot=syms.filter(s=>mkt(s)!==0);
+  await Promise.all([binanceQuotes(cr),...ot.map(s=>PX()?yQuote(s):Promise.resolve(demoQuote(s)))]);
+  $('wlUpd').textContent='güncellendi '+new Date().toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'});
+  if(view==='vTerm'&&editing==null)renderWL()}finally{qBusy=false}}
+
+/* haberler */
+const parseG=s=>Date.UTC(+s.slice(0,4),+s.slice(4,6)-1,+s.slice(6,8),+s.slice(9,11),+s.slice(11,13),+s.slice(13,15));
+const termsOf=w=>String(w.q||'').split(',').map(s=>s.trim()).filter(s=>s.length>=3).slice(0,6);
+const qOf=w=>{const t=termsOf(w).map(s=>/[\s&/]/.test(s)?`"${s}"`:s);return t.length>1?`(${t.join(' OR ')})`:t[0]||''};
+let gNext=0;
+async function gdelt(w,lang){const q=qOf(w);if(!q)return[];
+  const wait=gNext-Date.now();if(wait>0)await sleep(wait);gNext=Date.now()+5500;/* GDELT: 5 sn'de bir istek */
+  const ql=q+(lang==='all'?'':' sourcelang:'+(lang==='tr'?'turkish':'english'));
+  const r=await fetch('https://api.gdeltproject.org/api/v2/doc/doc?format=json&mode=artlist&sort=datedesc&maxrecords=40&timespan=3d&query='+encodeURIComponent(ql));
+  const tx=await r.text();let j;try{j=JSON.parse(tx)}catch(e){throw new Error(tx.slice(0,100))}
+  return(j.articles||[]).map(a=>({title:a.title,url:a.url,src:a.domain,t:parseG(a.seendate),img:a.socialimage||''}))}
+async function gnews(w,lang){const t=termsOf(w).map(s=>/\s/.test(s)?`"${s}"`:s).join(' OR ');if(!t)return[];
+  const langs=lang==='all'?['tr','en']:[lang];const out=[];
+  for(const hl of langs){const r=await fetch(`${PX()}/news?hl=${hl}&q=${encodeURIComponent(t)}`);if(!r.ok)continue;(await r.json()).items.forEach(x=>out.push({...x,src:x.src||'Google Haberler'}))}
+  return out}
+const nKey=x=>norm(x.title).replace(/[^a-z0-9]+/g,'').slice(0,70);
+function mergeNews(w,items){const keys=new Map(NEWS.map(x=>[nKey(x),x]));let added=[];
+  for(const it of items){if(!it.title||!it.url||!it.t)continue;const k=nKey(it),ex=keys.get(k);
+    if(ex){if(!ex.syms.includes(w.sym))ex.syms.push(w.sym);continue}
+    const n={id:k,title:it.title.replace(/\s+-\s+[^-]{2,40}$/,m=>it.src&&m.includes(it.src)?'':m).trim(),url:it.url,src:it.src,t:it.t,syms:[w.sym],imp:impOf(it.title)};
+    NEWS.push(n);keys.set(k,n);added.push(n)}
+  const cut=Date.now()-4*864e5;NEWS=NEWS.filter(x=>x.t>cut).sort((a,b)=>b.t-a.t).slice(0,400);LSset('am.news',NEWS);return added}
+let nBusy=false;
+async function newsFor(list){if(nBusy)return;nBusy=true;let errs=0,fresh=[];const lang=CFG.lang;
+  try{for(const[i,w]of list.entries()){$('nStat').textContent=`${w.sym} haberleri aranıyor (${i+1}/${list.length})…`;
+      const got=await Promise.allSettled([gdelt(w,lang),PX()?gnews(w,lang):Promise.resolve([])]);
+      got.forEach(g=>{if(g.status==='fulfilled')fresh.push(...mergeNews(w,g.value));else errs++});
+      if(view==='vTerm')renderNews()}}
+  finally{nBusy=false}
+  $('nStat').textContent=`güncellendi ${new Date().toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'})}${errs?` · ${errs} kaynak yanıt vermedi`:''}`;
+  /* yeni haber bildirimleri */
+  const recent=Date.now()-6*36e5,cand=fresh.filter(x=>!SEEN.has(x.id)&&x.t>recent&&(x.imp||!CFG.imp));
+  fresh.forEach(x=>SEEN.add(x.id));SEEN=new Set([...SEEN].slice(-1500));LSset('am.seen',[...SEEN]);
+  if(!firstNews&&CFG.news){cand.slice(0,3).forEach(x=>notify(`${x.imp?'Önemli haber':'Yeni haber'} · ${x.syms.join(', ')}`,x.title,'n-'+x.id,x.url));
+    if(cand.length>3)notify('Takip listende yeni haberler',`${cand.length-3} haber daha var.`,'n-more')}
+  firstNews=false;badges();if(view==='vTerm'){renderNews();renderWL()}}
+function ago(t){const m=Math.round((Date.now()-t)/6e4);return m<1?'şimdi':m<60?m+' dk önce':m<1440?Math.floor(m/60)+' sa önce':Math.floor(m/1440)+' gün önce'}
+function renderNews(){const f=$('nfSym').value,imp=$('nfImp').checked,wl=new Set(WL.map(w=>w.sym));
+  const L=NEWS.filter(x=>x.syms.some(s=>wl.has(s))&&(!f||x.syms.includes(f))&&(!imp||x.imp)).slice(0,150);
+  $('newsList').innerHTML=L.map(x=>{let host='';try{host=new URL(x.url).protocol}catch(e){}
+    return`<article class="nw"><a href="${/^https?:$/.test(host)?esc(x.url):'#'}" target="_blank" rel="noopener noreferrer">${esc(x.title)}</a>
+    <div class="meta">${x.imp?'<span class="tag imp">önemli</span>':''}${x.syms.map(s=>`<span class="tag s">${esc(s)}</span>`).join('')}<span>${esc(x.src||'')}</span><span>· ${ago(x.t)}</span></div></article>`}).join('')
+    ||`<div class="note">${nBusy?'Haberler yükleniyor…':'Bu filtreyle son 3 günde haber bulunamadı. Haber kelimelerini takip listesinden düzenleyebilirsin.'}</div>`}
+['nfSym','nfImp'].forEach(id=>$(id).onchange=renderNews);
+$('nfLang').value=CFG.lang;$('nfLang').onchange=e=>{CFG.lang=e.target.value;saveCfg();NEWS=[];renderNews();newsFor(WL)};
+$('nRef').onclick=()=>newsFor(WL);
+
+/* bildirim */
+let swReg=null;
+if('serviceWorker' in navigator&&/^https:|^http:\/\/localhost/.test(location.href))navigator.serviceWorker.register('sw.js').then(r=>swReg=r).catch(()=>{});
+const canNote=()=>'Notification' in window;
+function permUI(){const p=canNote()?Notification.permission:'unsupported';
+  $('permTxt').textContent={granted:'Tarayıcı bildirimleri açık.',denied:'Bildirimler engellendi; tarayıcının site ayarlarından açabilirsin.',default:'Tarayıcı bildirimleri kapalı. Uyarılar sayfa içinde gösterilir.',unsupported:'Bu tarayıcı bildirim desteklemiyor; uyarılar sayfa içinde gösterilir.'}[p];
+  $('perm').hidden=p!=='default'}
+$('perm').onclick=async()=>{try{await Notification.requestPermission()}catch(e){}permUI()};
+let actx=null;
+function beep(){try{actx=actx||new AudioContext();const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=880;g.gain.setValueAtTime(.12,actx.currentTime);g.gain.exponentialRampToValueAtTime(.001,actx.currentTime+.35);o.connect(g).connect(actx.destination);o.start();o.stop(actx.currentTime+.35)}catch(e){}}
+function toast(title,body){const d=document.createElement('div');d.className='toast';d.innerHTML=`<b>${esc(title)}</b>${esc(body)}`;$('toasts').appendChild(d);setTimeout(()=>d.remove(),9000);while($('toasts').children.length>4)$('toasts').firstChild.remove()}
+async function notify(title,body,tag,url){LOG.unshift({t:Date.now(),title,body,url:url||''});LOG=LOG.slice(0,100);LSset('am.log',LOG);if(view==='vAlr')renderLog();
+  toast(title,body);if(CFG.sound)beep();
+  if(canNote()&&Notification.permission==='granted'){try{if(swReg)await swReg.showNotification(title,{body,tag,data:{url:url||location.href}});
+    else{const n=new Notification(title,{body,tag});n.onclick=()=>{window.focus();if(url)window.open(url,'_blank','noopener')}}}catch(e){}}}
+function renderLog(){$('logList').innerHTML=LOG.slice(0,40).map(l=>`<div class="nw"><b>${esc(l.title)}</b><span>${l.url&&/^https?:/.test(l.url)?`<a href="${esc(l.url)}" target="_blank" rel="noopener noreferrer">${esc(l.body)}</a>`:esc(l.body)}</span><span class="note">${new Date(l.t).toLocaleString('tr-TR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}</span></div>`).join('')||'<div class="note">Henüz bildirim yok.</div>'}
+$('logX').onclick=()=>{LOG=[];LSset('am.log',LOG);renderLog()};
+$('tNote').onclick=()=>notify('Deneme bildirimi','Bildirimler çalışıyor. Alarmların ve haberlerin buraya düşecek.','test');
+$('cNews').checked=CFG.news;$('cImp').checked=CFG.imp;$('cSnd').checked=CFG.sound;$('cPx').value=CFG.px;
+$('cNews').onchange=e=>{CFG.news=e.target.checked;saveCfg()};$('cImp').onchange=e=>{CFG.imp=e.target.checked;saveCfg()};$('cSnd').onchange=e=>{CFG.sound=e.target.checked;saveCfg()};
+$('cPxS').onclick=async()=>{const v=$('cPx').value.trim();if(v&&!/^https:\/\//.test(v)){$('pxStat').textContent='Adres https:// ile başlamalı.';return}
+  CFG.px=v;saveCfg();if(!v){$('pxStat').textContent='Vekil kaldırıldı.';refreshQuotes();load();return}
+  $('pxStat').textContent='Vekil deneniyor…';try{const r=await fetch(PX()+'/chart?s=AAPL&interval=1d&range=5d');if(!r.ok)throw new Error('HTTP '+r.status);await r.json();$('pxStat').textContent='Vekil çalışıyor. BIST, ABD, forex ve emtia artık canlı; haberlere Google Haberler eklendi.';QUOTES={};refreshQuotes();load();newsFor(WL)}
+  catch(e){$('pxStat').textContent='Vekile ulaşılamadı ('+e.message+'). Adresi ve izinli kaynak (ALLOWED_ORIGINS) ayarını kontrol et.'}};
+
+/* alarmlar */
+$('alTf').innerHTML=TF.map(([k,l])=>`<option value="${k}">${l}</option>`).join('');$('alTf').value='1h';
+let alCond={a:'rsi',ap:14,op:'xa',b:'num',bp:30};
+function alCondUI(){$('alCond').innerHTML=opdHTML('a',alCond.a,alCond.ap)+`<select data-k="op" aria-label="Karşılaştırma">${CMP.map(o=>`<option value="${o[0]}"${o[0]===alCond.op?' selected':''}>${o[1]}</option>`).join('')}</select>`+opdHTML('b',alCond.b,alCond.bp)}
+$('alCond').onchange=e=>{const k=e.target.dataset.k;if(k==='a'||k==='b'){alCond[k]=e.target.value;alCond[k+'p']=OPS.find(o=>o[0]===alCond[k])[2];alCondUI()}else if(k==='op')alCond.op=e.target.value;else if(k)alCond[k]=+e.target.value};
+function alStratUI(){$('alSt').innerHTML=`<option value="c">Şu anki: ${esc(cur.name||'adsız strateji')}</option>`+PRESETS.map((p,i)=>`<option value="p${i}">${esc(p.name)}</option>`).join('')+saved.map((p,i)=>`<option value="s${i}">Kayıtlı: ${esc(p.name)}</option>`).join('')}
+function alTypeUI(){const t=$('alType').value;$('alPrice').hidden=t!=='price';$('alChg').hidden=t!=='chg';$('alCond').hidden=t!=='cond';$('alStr').hidden=t!=='strat';$('alTf').hidden=t==='price'||t==='chg';if(t==='strat')alStratUI()}
+$('alType').onchange=alTypeUI;
+$('alSym').onchange=()=>{const q=QUOTES[$('alSym').value];if(q)$('alVal').value=+q.p.toPrecision(6)};
+$('addAl').onclick=()=>{symOpts();$('alSym').value=st.sym;const q=QUOTES[st.sym];$('alVal').value=D.length?+D[D.length-1].c.toPrecision(6):q?+q.p.toPrecision(6):'';show('vAlr');$('alVal').focus()};
+const nm=o=>OPS.find(x=>x[0]===o.a)[1]+(o.ap&&OPS.find(x=>x[0]===o.a)[2]?' '+o.ap:'');
+function alText(a){const tf=(TF.find(t=>t[0]===a.tf)||[0,''])[1];
+  if(a.type==='price')return`Fiyat ${fmt(a.val)} ${a.op==='>'?'üstüne çıkınca':'altına inince'}`;
+  if(a.type==='chg')return`Günlük değişim ±%${a.val} olunca`;
+  if(a.type==='cond'){const c=a.cond,b=c.b==='num'?c.bp:nm({a:c.b,ap:c.bp});return`${tf}: ${nm(c)} ${CMP.find(x=>x[0]===c.op)[1]} ${b}`}
+  return`${tf}: "${a.strat.name}" ${a.sig==='entry'?'AL':a.sig==='exit'?'SAT':'AL/SAT'} sinyali`}
+$('alF').onsubmit=e=>{e.preventDefault();const t=$('alType').value,a={id:Date.now().toString(36),sym:$('alSym').value,tf:$('alTf').value,type:t,on:true,once:$('alOnce').checked,created:Date.now()};
+  if(t==='price'){a.op=$('alOp').value;a.val=+$('alVal').value;if(!(a.val>0)){$('alVal').focus();return}}
+  if(t==='chg'){a.val=Math.max(0.1,+$('alPct').value||5)}
+  if(t==='cond')a.cond={...alCond,ap:+alCond.ap||0,bp:+alCond.bp||0};
+  if(t==='strat'){const v=$('alSt').value;a.strat=JSON.parse(JSON.stringify(v==='c'?cur:v[0]==='p'?PRESETS[+v.slice(1)]:saved[+v.slice(1)]));a.sig=$('alSig').value}
+  if(t==='price'||t==='chg')a.tf='';
+  ALR.unshift(a);LSset('am.alerts',ALR);renderAlerts();badges();refreshQuotes().then(checkAlerts);
+  if(canNote()&&Notification.permission==='default')Notification.requestPermission().then(permUI,()=>{})};
+function renderAlerts(){$('alList').innerHTML=ALR.map((a,i)=>`<div class="al${a.on?'':' off'}" data-i="${i}"><div><b>${esc(a.sym)}</b> · ${esc(alText(a))}${a.once?' <span class="tag">tek sefer</span>':''}<div class="note">${esc(a.status||'kontrol bekleniyor')}${a.fired?' · son çalma '+new Date(a.fired).toLocaleString('tr-TR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):''}</div></div>
+   <div class="row"><button data-a="tg">${a.on?'Durdur':'Aç'}</button><button data-a="rm" aria-label="Alarmı sil">×</button></div></div>`).join('')||'<div class="note">Henüz alarm yok. Soldan bir tane kur.</div>'}
+$('alList').onclick=e=>{const b=e.target.closest('button'),d=e.target.closest('.al');if(!b||!d)return;const i=+d.dataset.i;
+  if(b.dataset.a==='rm')ALR.splice(i,1);else{ALR[i].on=!ALR[i].on;ALR[i].state=undefined;ALR[i].bar=undefined}
+  LSset('am.alerts',ALR);renderAlerts();badges()};
+function evalOn(d,fn){const sD=D,sc=cache;D=d;cache={};try{return fn()}finally{D=sD;cache=sc}}
+let aBusy=false;
+async function checkAlerts(){if(aBusy)return;aBusy=true;const data={};
+  try{for(const a of ALR){if(!a.on)continue;let hit=false,msg='';
+    if(a.type==='price'||a.type==='chg'){const q=QUOTES[a.sym];if(!q||!q.live){a.status='canlı fiyat yok'+(mkt(a.sym)!==0&&!PX()?' (bu piyasa için veri vekili gerekli)':'');continue}
+      const now=a.type==='price'?(a.op==='>'?q.p>=a.val:q.p<=a.val):q.ch!=null&&Math.abs(q.ch)>=a.val;
+      a.status=`son fiyat ${fmt(q.p)} (${q.ch==null?'–':(q.ch>=0?'+':'')+q.ch.toFixed(2)+'%'})`;
+      if(now&&!a.state){hit=true;msg=a.type==='price'?`Fiyat ${fmt(q.p)}: ${fmt(a.val)} ${a.op==='>'?'üstüne çıktı':'altına indi'}.`:`Günlük değişim ${q.ch>=0?'+':''}${q.ch.toFixed(2)}%.`}
+      a.state=now}
+    else{const k=a.sym+'|'+a.tf;if(!(k in data))data[k]=await fetchLive(a.sym,a.tf);const d=data[k];
+      if(!d||d.length<3){a.status='canlı veri yok'+(mkt(a.sym)!==0&&!PX()?' (bu piyasa için veri vekili gerekli)':'');continue}
+      const i=d.length-2,bt=d[i].t;a.status='son kontrol '+new Date().toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'});
+      if(a.bar===bt)continue;a.bar=bt;
+      /* koşul sağlanmaya başladığı mumda bir kez çalar, bozulunca yeniden kurulur */
+      if(a.type==='cond'){const now=evalOn(d,()=>evalCond(a.cond,i));hit=now&&!a.state;a.state=now;msg=alText(a)+` (kapanış ${fmt(d[i].c)})`}
+      else{const[en,ex]=evalOn(d,()=>[evalGroup(a.strat.entry,i),evalGroup(a.strat.exit,i)]),sg=en&&a.sig!=='exit'?'AL':ex&&a.sig!=='entry'?'SAT':'';
+        if(sg&&sg!==a.state){hit=true;msg=`"${a.strat.name}" ${sg} sinyali verdi (kapanış ${fmt(d[i].c)}).`}a.state=sg}}
+    if(hit){a.fired=Date.now();if(a.once)a.on=false;notify(`Alarm · ${a.sym}${a.tf?' '+(TF.find(t=>t[0]===a.tf)||[0,a.tf])[1]:''}`,msg,'a-'+a.id)}}}
+  finally{aBusy=false}
+  LSset('am.alerts',ALR);if(view==='vAlr')renderAlerts();badges()}
+
+/* başlat */
+alCondUI();alTypeUI();symOpts();renderWL();permUI();badges();
+(async()=>{await refreshQuotes();checkAlerts();setTimeout(()=>newsFor(WL),1500)})();
+setInterval(async()=>{await refreshQuotes();checkAlerts()},60000);
+setInterval(()=>newsFor(WL),10*60000);
+
 }
 </script>
 </body>
