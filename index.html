@@ -6,49 +6,60 @@
 <title>Algoritma Masası</title>
 <meta name="claude:search" content="Algoritma Masası is a technical analysis web app with candlestick charts for crypto, BIST, US stocks and forex across 15m to yearly timeframes. Users toggle indicators such as EMA, SMA, Bollinger, Supertrend, RSI, MACD and Stochastic, then build their own buy and sell rules and backtest them, and can chat with an AI strategy assistant that explains indicators and builds strategies for them. It has a dark trading terminal look, similar to TradingView-style charting tools.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Inter+Tight:wght@300;500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--bg:#1a0f1f;--pn:#22152a;--pn2:#2c1d35;--ln:#3a2944;--ink:#f6f0f8;--mut:#b3a3bd;--rose:#ff8fa3;--dusk:#8f7aa8;--up:#3ddc97;--dn:#ff5c7a}
+:root{color-scheme:dark;--bg:#0b0a08;--pn:#13110d;--pn2:#1b1812;--ln:#2a251b;--ln2:#3a3224;--ink:#f4ede0;--mut:#a59c89;--gold:#d8b56d;--gold2:#f3dca4;--gold3:#a8803a;--goldg:linear-gradient(135deg,#f6e2ad 0%,#d8b56d 45%,#a8803a 100%);--dusk:#8a7d62;--up:#3fbf8f;--dn:#e0656b;--serif:"Cormorant Garamond","Playfair Display",Georgia,serif}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:"Inter Tight",Inter,sans-serif;margin:0}
-h1{font-weight:300;font-size:clamp(26px,4vw,40px);line-height:1.05}
-h2{font-weight:500;font-size:18px}
-h3{font-weight:500;font-size:15px;color:var(--mut)}
-button,select,input{font:inherit;color:var(--ink);background:var(--pn2);border:1px solid var(--ln);border-radius:8px;min-height:40px;padding:6px 10px}
+body{margin:0;background:radial-gradient(1200px 420px at 12% -120px,rgba(216,181,109,.13),transparent 70%),radial-gradient(900px 380px at 100% -160px,rgba(216,181,109,.07),transparent 70%),var(--bg);background-attachment:fixed;color:var(--ink);font:15px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;font-feature-settings:"tnum" 1,"cv11" 1;-webkit-font-smoothing:antialiased}
+::selection{background:rgba(216,181,109,.35)}
+h1,h2,h3{margin:0}
+h1{font:500 clamp(30px,4.2vw,46px)/1 var(--serif);letter-spacing:.01em;background:var(--goldg);-webkit-background-clip:text;background-clip:text;color:transparent}
+h2{font:600 22px/1.2 var(--serif);letter-spacing:.01em;color:var(--ink)}
+h3{font:500 12px/1.3 Inter,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--gold)}
+button,select,input{font:inherit;color:var(--ink);background:var(--pn2);border:1px solid var(--ln);border-radius:10px;min-height:40px;padding:6px 12px;transition:border-color .15s,background .15s,color .15s,box-shadow .15s}
 input{font-size:16px}
+input::placeholder{color:#6f6757}
 button{cursor:pointer}
-button:hover{border-color:var(--dusk)}
-:focus-visible{outline:2px solid var(--rose);outline-offset:2px}
-.on{background:var(--rose);color:#1a0f1f;border-color:var(--rose);font-weight:600}
-header{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:flex-end;justify-content:space-between;padding:18px clamp(12px,2vw,24px) 10px}
-.px{display:flex;gap:14px;align-items:baseline;flex-wrap:wrap}
-.price{font:500 clamp(24px,3.4vw,36px)/1 "Inter Tight",sans-serif}
-.chg{font-weight:600}
-.badge{font-size:13px;padding:3px 9px;border-radius:99px;border:1px solid var(--ln);color:var(--mut)}
-.badge.live{color:var(--up);border-color:var(--up)}
-.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:0 clamp(12px,2vw,24px) 10px}
-.tfs{display:flex;flex-wrap:wrap;gap:4px}
-.tfs button{min-width:48px}
-main{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:0;border-top:1px solid var(--ln)}
+button:hover{border-color:var(--gold3);color:var(--gold2)}
+select:hover,input:hover{border-color:var(--ln2)}
+input:focus,select:focus{border-color:var(--gold3);outline:none;box-shadow:0 0 0 3px rgba(216,181,109,.12)}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.on,.on:hover{background:var(--goldg);color:#1a1408;border-color:transparent;font-weight:600;box-shadow:0 4px 18px rgba(216,181,109,.22)}
+header{display:flex;flex-wrap:wrap;gap:14px 28px;align-items:flex-end;justify-content:space-between;padding:26px clamp(14px,2.6vw,36px) 16px}
+.brand{display:flex;gap:14px;align-items:center}
+.mark{flex:none;width:46px;height:46px;border-radius:13px;display:grid;place-items:center;background:var(--goldg);color:#1a1408;font:700 22px/1 var(--serif);box-shadow:0 6px 24px rgba(216,181,109,.28),inset 0 1px 0 rgba(255,255,255,.45)}
+header .note{color:var(--mut);margin-top:6px;letter-spacing:.01em}
+.px{display:flex;gap:10px 16px;align-items:baseline;flex-wrap:wrap}
+.price{font:300 clamp(26px,3.4vw,38px)/1 "Inter Tight",Inter,sans-serif;letter-spacing:-.01em}
+#sym{font:500 clamp(22px,2.8vw,30px)/1 var(--serif);color:var(--gold2);letter-spacing:.04em}
+.chg{font-weight:600;padding:3px 10px;border-radius:99px;background:rgba(255,255,255,.04)}
+.chg.pos{background:rgba(63,191,143,.12)}.chg.neg{background:rgba(224,101,107,.12)}
+.badge{font-size:12px;letter-spacing:.06em;padding:3px 10px;border-radius:99px;border:1px solid var(--ln2);color:var(--mut)}
+.badge.live{color:var(--up);border-color:rgba(63,191,143,.5)}
+.badge.live::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--up);margin-right:6px;vertical-align:1px;box-shadow:0 0 0 3px rgba(63,191,143,.18)}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:0 clamp(14px,2.6vw,36px) 14px}
+.tfs{display:flex;flex-wrap:wrap;gap:2px;padding:3px;background:var(--pn);border:1px solid var(--ln);border-radius:12px}
+.tfs button{min-width:46px;min-height:34px;border-color:transparent;background:none;border-radius:9px}
+.tfs button.on{background:var(--goldg);color:#1a1408}
+main{display:grid;grid-template-columns:minmax(0,1fr) 410px;gap:0;border-top:1px solid var(--ln)}
 @media(max-width:1000px){main{grid-template-columns:minmax(0,1fr)}}
 .charts{border-right:1px solid var(--ln)}
-#main{height:min(62vh,560px)}
+#main{height:min(62vh,580px)}
 .sub{height:150px;border-top:1px solid var(--ln);position:relative}
-.lbl{position:absolute;left:10px;top:6px;z-index:3;font-size:13px;color:var(--mut);pointer-events:none}
-#leg{position:absolute;left:10px;top:8px;z-index:3;font-size:13px;color:var(--mut);pointer-events:none;display:flex;flex-wrap:wrap;gap:4px 12px;max-width:80%}
+.lbl{position:absolute;left:12px;top:8px;z-index:3;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);pointer-events:none}
+#leg{position:absolute;left:12px;top:10px;z-index:3;font-size:13px;color:var(--mut);pointer-events:none;display:flex;flex-wrap:wrap;gap:4px 14px;max-width:80%}
 #leg b{font-weight:600}
 .wrap{position:relative}
-aside{padding:14px clamp(12px,2vw,18px);display:grid;gap:16px;align-content:start}
-section{display:grid;gap:10px}
-.ind{display:grid;gap:6px}
-.ir{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.ir label{display:flex;align-items:center;gap:8px;min-height:36px;flex:1 1 140px;cursor:pointer}
-.ir input[type=text],.ir input[type=number]{width:96px;min-height:36px;padding:4px 8px}
-input[type=checkbox]{width:20px;height:20px;min-height:0;accent-color:var(--rose)}
-.sw{display:inline-block;width:14px;height:3px;border-radius:2px}
-.box{background:var(--pn);border:1px solid var(--ln);border-radius:12px;padding:12px;display:grid;gap:10px}
-.cond{display:grid;grid-template-columns:minmax(0,1fr) 40px;gap:6px;align-items:center;padding-bottom:8px;border-bottom:1px dashed var(--ln)}
+aside{padding:20px clamp(14px,2vw,24px);display:grid;gap:22px;align-content:start;background:linear-gradient(180deg,rgba(216,181,109,.035),transparent 320px)}
+section{display:grid;gap:12px}
+.ind{display:grid;gap:2px}
+.ir{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:2px 0;border-bottom:1px solid rgba(42,37,27,.6)}
+.ir label{display:flex;align-items:center;gap:10px;min-height:38px;flex:1 1 140px;cursor:pointer}
+.ir input[type=text],.ir input[type=number]{width:96px;min-height:34px;padding:4px 8px;font-size:14px;background:var(--pn)}
+input[type=checkbox]{width:18px;height:18px;min-height:0;accent-color:var(--gold)}
+.sw{display:inline-block;width:16px;height:3px;border-radius:2px}
+.box{background:linear-gradient(180deg,var(--pn2),var(--pn));border:1px solid var(--ln);border-radius:16px;padding:14px;display:grid;gap:10px;box-shadow:inset 0 1px 0 rgba(243,220,164,.05)}
+.cond{display:grid;grid-template-columns:minmax(0,1fr) 40px;gap:6px;align-items:center;padding-bottom:10px;border-bottom:1px dashed var(--ln2)}
 .cond>*{grid-column:1}
 .cond .x{grid-row:1;grid-column:2;min-height:36px;padding:0}
 .opd{display:flex;gap:4px}
@@ -57,74 +68,93 @@ input[type=checkbox]{width:20px;height:20px;min-height:0;accent-color:var(--rose
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .row label{display:flex;gap:6px;align-items:center;font-size:14px;color:var(--mut)}
 .row input[type=number]{width:76px}
-.go{background:var(--rose);color:#1a0f1f;border-color:var(--rose);font-weight:600;flex:1}
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
-#res{padding:16px clamp(12px,2vw,20px);border-top:1px solid var(--ln)}
-#eq{height:180px}
-.st{background:var(--pn);border:1px solid var(--ln);border-radius:10px;padding:8px 10px}
-.st small{display:block;color:var(--mut);font-size:13px}
-.st b{font:500 22px/1.2 "Inter Tight",sans-serif}
+.go,.go:hover{background:var(--goldg);color:#1a1408;border-color:transparent;font-weight:600;letter-spacing:.02em;flex:1;min-height:46px;box-shadow:0 8px 26px rgba(216,181,109,.25),inset 0 1px 0 rgba(255,255,255,.4)}
+.go:hover{filter:brightness(1.07);box-shadow:0 10px 32px rgba(216,181,109,.36),inset 0 1px 0 rgba(255,255,255,.4)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+#res{padding:22px clamp(14px,2.2vw,28px);border-top:1px solid var(--ln);gap:14px}
+.st{background:linear-gradient(180deg,var(--pn2),var(--pn));border:1px solid var(--ln);border-radius:14px;padding:12px 14px}
+.st small{display:block;color:var(--mut);font-size:11px;letter-spacing:.12em;text-transform:uppercase}
+.st b{font:300 26px/1.25 "Inter Tight",sans-serif}
 .pos{color:var(--up)}.neg{color:var(--dn)}
-#eq{height:140px;border:1px solid var(--ln);border-radius:10px;overflow:hidden}
+#eq{height:150px;border:1px solid var(--ln);border-radius:14px;overflow:hidden}
 .scroll{overflow-x:auto;max-height:260px;overflow-y:auto}
 table{width:100%;border-collapse:collapse;font-size:13px}
-th,td{padding:5px 6px;text-align:right;border-bottom:1px solid var(--ln);white-space:nowrap}
+th,td{padding:7px 6px;text-align:right;border-bottom:1px solid var(--ln);white-space:nowrap}
 th:first-child,td:first-child{text-align:left}
-th{color:var(--mut);font-weight:500;position:sticky;top:0;background:var(--bg)}
+th{color:var(--gold);font-weight:500;font-size:11px;letter-spacing:.12em;text-transform:uppercase;position:sticky;top:0;background:var(--bg)}
 .note{font-size:13px;color:var(--mut)}
-.now{font:500 17px/1.3 "Inter Tight",sans-serif;padding:10px 12px;border-radius:10px;border:1px solid var(--ln)}
-footer{padding:18px clamp(12px,2vw,24px);border-top:1px solid var(--ln);color:var(--mut);font-size:13px}
+.now{font:500 19px/1.35 var(--serif);padding:12px 16px;border-radius:14px;border:1px solid var(--gold3);background:rgba(216,181,109,.06)}
+footer{padding:26px clamp(14px,2.6vw,36px) 90px;border-top:1px solid var(--ln);color:#7d7563;font-size:12.5px;line-height:1.7}
+footer a{color:var(--gold);text-decoration:none;border-bottom:1px solid rgba(216,181,109,.35)}
+footer a:hover{color:var(--gold2)}
+.credit{display:block;margin-top:8px}
 #load{padding:40px;color:var(--mut)}
-#aiBtn{position:fixed;right:18px;bottom:18px;z-index:20;background:var(--rose);color:#1a0f1f;border:0;border-radius:99px;padding:12px 20px;font-weight:600;box-shadow:0 8px 30px rgba(0,0,0,.45)}
-#ai{position:fixed;right:18px;bottom:18px;z-index:21;width:min(420px,calc(100vw - 24px));height:min(640px,calc(100vh - 36px));background:var(--pn);border:1px solid var(--ln);border-radius:16px;display:flex;flex-direction:column;box-shadow:0 18px 60px rgba(0,0,0,.6)}
+#aiBtn{position:fixed;right:20px;bottom:20px;z-index:20;background:var(--goldg);color:#1a1408;border:0;border-radius:99px;padding:13px 22px;font-weight:600;letter-spacing:.02em;box-shadow:0 10px 34px rgba(216,181,109,.35),0 2px 0 rgba(255,255,255,.3) inset}
+#aiBtn::before{content:"✦ "}
+#ai{position:fixed;right:18px;bottom:18px;z-index:21;width:min(420px,calc(100vw - 24px));height:min(640px,calc(100vh - 36px));background:var(--pn);border:1px solid var(--ln2);border-radius:20px;display:flex;flex-direction:column;box-shadow:0 24px 80px rgba(0,0,0,.7),0 0 0 1px rgba(216,181,109,.08)}
 #ai[hidden]{display:none}
-#ai header{padding:12px 14px;border-bottom:1px solid var(--ln);align-items:center}
-#ai header h2{font-size:17px}
-#msgs{flex:1;overflow-y:auto;padding:12px 14px;display:flex;flex-direction:column;gap:10px}
-.m{padding:9px 12px;border-radius:12px;max-width:92%;white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px}
-.m.u{align-self:flex-end;background:var(--rose);color:#1a0f1f}
-.m.a{align-self:flex-start;background:var(--pn2)}
+#ai header{padding:14px 16px;border-bottom:1px solid var(--ln);align-items:center}
+#ai header h2{font-size:21px}
+#msgs{flex:1;overflow-y:auto;padding:14px 16px;display:flex;flex-direction:column;gap:10px}
+.m{padding:10px 13px;border-radius:14px;max-width:92%;white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px}
+.m.u{align-self:flex-end;background:var(--goldg);color:#1a1408}
+.m.a{align-self:flex-start;background:var(--pn2);border:1px solid var(--ln)}
 .m.t{align-self:flex-start;font-size:13px;color:var(--mut);background:none;padding:0 4px}
 .sugg{display:flex;flex-wrap:wrap;gap:6px}
-.sugg button{font-size:13px;min-height:34px;border-radius:99px}
-#aiF{display:flex;gap:8px;padding:10px;border-top:1px solid var(--ln)}
-#aiIn{flex:1;resize:none;height:44px;font:16px/1.4 Inter,sans-serif;color:var(--ink);background:var(--pn2);border:1px solid var(--ln);border-radius:10px;padding:10px}
+.sugg button{font-size:13px;min-height:34px;border-radius:99px;border-color:var(--ln2)}
+#aiF{display:flex;gap:8px;padding:12px;border-top:1px solid var(--ln)}
+#aiIn{flex:1;resize:none;height:46px;font:16px/1.4 Inter,sans-serif;color:var(--ink);background:var(--pn2);border:1px solid var(--ln);border-radius:12px;padding:11px}
+.look label{gap:8px}
+.look select{flex:1 1 100%}
+.pal.on,.pal.on:hover{background:var(--pn2);box-shadow:0 0 0 2px var(--gold)}
+input[type=color]{width:44px;height:36px;min-height:0;padding:3px;border-radius:9px;background:var(--pn);cursor:pointer}
+input[type=color]::-webkit-color-swatch-wrapper{padding:0}input[type=color]::-webkit-color-swatch{border:0;border-radius:6px}
+.pal{display:flex;gap:0;padding:4px;min-height:34px;border-radius:99px}.pal i{display:block;width:14px;height:14px}.pal i:first-child{border-radius:7px 0 0 7px}.pal i:last-child{border-radius:0 7px 7px 0}
 [hidden]{display:none!important}
-nav.tabs{display:flex;flex-wrap:wrap;gap:4px;padding:0 clamp(12px,2vw,24px) 10px}
-.cnt{display:inline-block;min-width:20px;padding:0 6px;border-radius:99px;background:var(--rose);color:#1a0f1f;font-size:12px;font-weight:700;line-height:20px;text-align:center;margin-left:4px}
-nav.tabs .on .cnt{background:#1a0f1f;color:var(--rose)}
-.term{display:grid;grid-template-columns:380px minmax(0,1fr);border-top:1px solid var(--ln)}
-.term>section{padding:14px clamp(12px,2vw,20px);align-content:start}
+nav.tabs{display:flex;flex-wrap:wrap;gap:4px 26px;padding:0 clamp(14px,2.6vw,36px);margin-bottom:14px;border-bottom:1px solid var(--ln)}
+nav.tabs button,nav.tabs button:hover{background:none;border:0;border-bottom:2px solid transparent;border-radius:0;padding:10px 0 12px;min-height:44px;color:var(--mut);box-shadow:none;font-weight:500}
+nav.tabs button:hover{color:var(--ink)}
+nav.tabs button.on{color:var(--gold2);border-bottom-color:var(--gold)}
+main,.term{border-top:0}
+.cnt{display:inline-block;min-width:20px;padding:0 6px;border-radius:99px;background:var(--gold);color:#1a1408;font-size:12px;font-weight:700;line-height:20px;text-align:center;margin-left:6px}
+nav.tabs .on .cnt{background:var(--gold);color:#1a1408}
+.term{display:grid;grid-template-columns:390px minmax(0,1fr)}
+.term>section{padding:20px clamp(14px,2.2vw,28px);align-content:start}
 .term>section+section{border-left:1px solid var(--ln)}
 @media(max-width:900px){.term{grid-template-columns:minmax(0,1fr)}.term>section+section{border-left:0;border-top:1px solid var(--ln)}}
 #wlBody tr{cursor:pointer}#wlBody tr:hover td{background:var(--pn)}
-#wlBody tr.cur td{background:var(--pn2)}
+#wlBody tr.cur td{background:rgba(216,181,109,.07)}
+#wlBody tr.cur td:first-child{box-shadow:inset 2px 0 0 var(--gold)}
 #wlBody button{min-height:30px;min-width:28px;padding:0 6px;font-size:13px}
-.wlt th,.wlt td{padding:6px 3px}
+.wlt th,.wlt td{padding:8px 4px}
 #wlF{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
 #wlF select{grid-column:1}
 #wlBody .ed td{cursor:default;background:var(--pn)}
-.nw{display:grid;gap:4px;padding:10px 0;border-bottom:1px solid var(--ln)}
+.nw{display:grid;gap:5px;padding:13px 0;border-bottom:1px solid var(--ln)}
 .nw a{color:var(--ink);text-decoration:none;font-weight:500;font-size:15px}
-.nw a:hover{color:var(--rose)}
+.nw a:hover{color:var(--gold2)}
 .meta{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px;color:var(--mut)}
-.tag{font-size:12px;padding:0 8px;border-radius:99px;border:1px solid var(--ln);color:var(--mut);line-height:20px}
-.tag.s{color:var(--ink);border-color:var(--dusk)}
-.tag.imp{color:#1a0f1f;background:var(--rose);border-color:var(--rose);font-weight:600}
-.al{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 8px;padding:10px 0;border-bottom:1px solid var(--ln);align-items:center}
+.tag{font-size:12px;padding:0 9px;border-radius:99px;border:1px solid var(--ln2);color:var(--mut);line-height:21px}
+.tag.s{color:var(--gold2);border-color:var(--gold3)}
+.tag.imp{color:#1a1408;background:var(--goldg);border-color:transparent;font-weight:600}
+.al{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 8px;padding:12px 0;border-bottom:1px solid var(--ln);align-items:center}
 .al .row{gap:4px}.al button{min-height:32px;padding:0 10px;font-size:13px}
-.al.off{opacity:.55}
+.al.off{opacity:.5}
 #toasts{position:fixed;left:18px;bottom:18px;z-index:30;display:grid;gap:8px;width:min(360px,calc(100vw - 36px))}
-.toast{background:var(--pn2);border:1px solid var(--rose);border-radius:12px;padding:10px 12px;box-shadow:0 10px 30px rgba(0,0,0,.5);font-size:14px}
-.toast b{display:block}
-@media(max-width:600px){#ai{right:0;bottom:0;width:100vw;height:100dvh;border-radius:0}}
+.toast{background:var(--pn2);border:1px solid var(--gold3);border-radius:14px;padding:12px 14px;box-shadow:0 14px 40px rgba(0,0,0,.6);font-size:14px}
+.toast b{display:block;color:var(--gold2)}
+::-webkit-scrollbar{width:10px;height:10px}::-webkit-scrollbar-thumb{background:var(--ln2);border-radius:10px;border:2px solid var(--bg)}::-webkit-scrollbar-track{background:transparent}
+@media(max-width:600px){nav.tabs{gap:0 18px}#ai{right:0;bottom:0;width:100vw;height:100dvh;border-radius:0}.mark{width:40px;height:40px;font-size:19px}}
 </style>
 </head>
 <body>
 <header>
-  <div>
+  <div class="brand">
+    <span class="mark" aria-hidden="true">A</span>
+    <div>
     <h1>Algoritma Masası</h1>
     <div class="note">Grafik, indikatör ve kendi stratejini kur, geçmişte test et.</div>
+    </div>
   </div>
   <div class="px">
     <span id="sym" class="price">BTCUSDT</span>
@@ -161,12 +191,21 @@ nav.tabs .on .cnt{background:#1a0f1f;color:var(--rose)}
       <div class="ind">
         <div class="ir"><label><input type="checkbox" id="iEMA" checked><span class="sw" style="background:#ffd166"></span>EMA</label><input type="text" id="pEMA" value="9,21,50" aria-label="EMA periyotları"></div>
         <div class="ir"><label><input type="checkbox" id="iSMA"><span class="sw" style="background:#7cc6fe"></span>SMA</label><input type="text" id="pSMA" value="200" aria-label="SMA periyotları"></div>
-        <div class="ir"><label><input type="checkbox" id="iBB"><span class="sw" style="background:#8f7aa8"></span>Bollinger</label><input type="text" id="pBB" value="20,2" aria-label="Bollinger periyot, sapma"></div>
-        <div class="ir"><label><input type="checkbox" id="iST" checked><span class="sw" style="background:#3ddc97"></span>Supertrend</label><input type="text" id="pST" value="10,3" aria-label="Supertrend ATR periyodu, çarpan"></div>
-        <div class="ir"><label><input type="checkbox" id="iVOL" checked><span class="sw" style="background:#5b4a66"></span>Hacim</label></div>
-        <div class="ir"><label><input type="checkbox" id="iRSI" checked><span class="sw" style="background:#ff8fa3"></span>RSI</label><input type="text" id="pRSIp" value="14" aria-label="RSI periyodu"></div>
+        <div class="ir"><label><input type="checkbox" id="iBB"><span class="sw" style="background:#8a7d62"></span>Bollinger</label><input type="text" id="pBB" value="20,2" aria-label="Bollinger periyot, sapma"></div>
+        <div class="ir"><label><input type="checkbox" id="iST" checked><span class="sw" style="background:#3fbf8f"></span>Supertrend</label><input type="text" id="pST" value="10,3" aria-label="Supertrend ATR periyodu, çarpan"></div>
+        <div class="ir"><label><input type="checkbox" id="iVOL" checked><span class="sw" style="background:#4a4234"></span>Hacim</label></div>
+        <div class="ir"><label><input type="checkbox" id="iRSI" checked><span class="sw" style="background:#d8b56d"></span>RSI</label><input type="text" id="pRSIp" value="14" aria-label="RSI periyodu"></div>
         <div class="ir"><label><input type="checkbox" id="iMACD" checked><span class="sw" style="background:#7cc6fe"></span>MACD</label><input type="text" id="pMACDp" value="12,26,9" aria-label="MACD hızlı, yavaş, sinyal"></div>
         <div class="ir"><label><input type="checkbox" id="iSTO"><span class="sw" style="background:#ffd166"></span>Stokastik</label><input type="text" id="pSTOp" value="14,3,3" aria-label="Stokastik K, yumuşatma, D"></div>
+      </div>
+    </section>
+    <section>
+      <h2>Mum görünümü</h2>
+      <div class="box">
+        <div class="row look"><label>Yükseliş <input type="color" id="lkUp" value="#3fbf8f" aria-label="Yükseliş mumu rengi"></label><label>Düşüş <input type="color" id="lkDn" value="#e0656b" aria-label="Düşüş mumu rengi"></label>
+          <select id="lkSt" aria-label="Mum stili"><option value="fill">Dolu mum</option><option value="hollow">İçi boş mum</option><option value="bar">Çubuk (OHLC)</option><option value="line">Çizgi</option></select></div>
+        <div class="row" id="lkPal" role="group" aria-label="Hazır renkler"></div>
+        <div class="row" style="justify-content:space-between"><span class="note">Seçimin bu tarayıcıda saklanır.</span><button id="lkRs" type="button">Varsayılana dön</button></div>
       </div>
     </section>
     <section>
@@ -259,7 +298,7 @@ nav.tabs .on .cnt{background:#1a0f1f;color:var(--rose)}
     <div class="sugg" id="sugg"></div></div>
   <form id="aiF"><textarea id="aiIn" placeholder="Sorunu ya da stratejini yaz…" aria-label="Mesaj"></textarea><button class="go" style="flex:none" id="aiSend">Gönder</button></form>
 </div>
-<footer>Kripto verisi Binance herkese açık API'sinden canlı gelir. BIST, ABD hisseleri, forex ve emtia, veri vekili kurulmadıkça örnek veridir. Haberler GDELT ve (vekil varsa) Google Haberler'den derlenir. Canlı veri engellendiğinde (ör. önizleme penceresi) tüm semboller örnek veriyle gösterilir. Yatırım tavsiyesi değildir.</footer>
+<footer>Kripto verisi Binance herkese açık API'sinden canlı gelir. BIST, ABD hisseleri, forex ve emtia, veri vekili kurulmadıkça örnek veridir. Haberler GDELT ve (vekil varsa) Google Haberler'den derlenir. Canlı veri engellendiğinde (ör. önizleme penceresi) tüm semboller örnek veriyle gösterilir. Yatırım tavsiyesi değildir.<span class="credit">Grafikler: <a href="https://www.tradingview.com/" target="_blank" rel="noopener">TradingView Lightweight Charts™</a></span></footer>
 
 <script src="https://cdn.jsdelivr.net/npm/lightweight-charts@4.2.0/dist/lightweight-charts.standalone.production.js"></script>
 <script>
@@ -401,19 +440,28 @@ $('copy').onclick=async()=>{try{await navigator.clipboard.writeText(JSON.stringi
 
 /* ---------- grafikler ---------- */
 const LW=window.LightweightCharts;
-const theme={layout:{background:{type:'solid',color:'#1a0f1f'},textColor:'#b3a3bd',fontFamily:'Inter, sans-serif'},grid:{vertLines:{color:'#2a1c32'},horzLines:{color:'#2a1c32'}},rightPriceScale:{borderColor:'#3a2944',minimumWidth:72},timeScale:{borderColor:'#3a2944',timeVisible:true,secondsVisible:false},crosshair:{mode:0}};
+const theme={layout:{background:{type:'solid',color:'#0b0a08'},textColor:'#a59c89',fontFamily:'Inter, sans-serif',attributionLogo:false},grid:{vertLines:{color:'#17150f'},horzLines:{color:'#17150f'}},rightPriceScale:{borderColor:'#2a251b',minimumWidth:72},timeScale:{borderColor:'#2a251b',timeVisible:true,secondsVisible:false},crosshair:{mode:0}};
 $('main').innerHTML='';
 const mc=LW.createChart($('main'),{...theme,autoSize:true});
-const candle=mc.addCandlestickSeries({upColor:'#3ddc97',downColor:'#ff5c7a',borderVisible:false,wickUpColor:'#3ddc97',wickDownColor:'#ff5c7a'});
+const LOOK0={up:'#3fbf8f',dn:'#e0656b',st:'fill'};let LOOK={...LOOK0,...LS('am.look',{})};
+const PALS=[['Zümrüt / Mercan','#3fbf8f','#e0656b'],['Klasik','#26a69a','#ef5350'],['Altın / Gri','#d8b56d','#6f6757'],['Mavi / Turuncu','#4ea1ff','#ff9f43'],['Beyaz / Siyah','#e8e2d6','#5a5247']];
+const hexA=(h,a)=>{const n=parseInt(h.slice(1),16);return `rgba(${n>>16&255},${n>>8&255},${n&255},${a})`};
+let candle=null;
+function mkCandle(){if(candle){mc.removeSeries(candle);candle=null}const{up,dn,st}=LOOK;
+  if(st==='bar')candle=mc.addBarSeries({upColor:up,downColor:dn,thinBars:false});
+  else if(st==='line')candle=mc.addLineSeries({color:up,lineWidth:2,priceLineVisible:true});
+  else candle=mc.addCandlestickSeries({upColor:st==='hollow'?'rgba(0,0,0,0)':up,downColor:dn,borderVisible:st==='hollow',borderUpColor:up,borderDownColor:dn,wickUpColor:up,wickDownColor:dn})}
+let lastMarks=[];const cBar=(b,i)=>LOOK.st==='line'?{time:T(i),value:b.c}:{time:T(i),open:b.o,high:b.h,low:b.l,close:b.c};
+mkCandle();
 const volS=mc.addHistogramSeries({priceScaleId:'vol',priceFormat:{type:'volume'},lastValueVisible:false,priceLineVisible:false});
 mc.priceScale('vol').applyOptions({scaleMargins:{top:0.82,bottom:0}});
 const sub=id=>LW.createChart($(id),{...theme,autoSize:true,timeScale:{...theme.timeScale,visible:false}});
 const rc=sub('pRSI'),mcd=sub('pMACD'),sc=sub('pSTO');
 const line=(ch,color,w=1.5,extra={})=>ch.addLineSeries({color,lineWidth:w,priceLineVisible:false,lastValueVisible:false,crosshairMarkerVisible:false,...extra});
-const rsiS=line(rc,'#ff8fa3',1.5,{lastValueVisible:true});
-rsiS.createPriceLine({price:70,color:'#8f7aa8',lineStyle:2,lineWidth:1,axisLabelVisible:false});rsiS.createPriceLine({price:30,color:'#8f7aa8',lineStyle:2,lineWidth:1,axisLabelVisible:false});
+const rsiS=line(rc,'#d8b56d',1.5,{lastValueVisible:true});
+rsiS.createPriceLine({price:70,color:'#8a7d62',lineStyle:2,lineWidth:1,axisLabelVisible:false});rsiS.createPriceLine({price:30,color:'#8a7d62',lineStyle:2,lineWidth:1,axisLabelVisible:false});
 const mH=mcd.addHistogramSeries({priceLineVisible:false,lastValueVisible:false}),mM=line(mcd,'#7cc6fe'),mS=line(mcd,'#ffd166');
-const sK=line(sc,'#ffd166'),sD=line(sc,'#ff8fa3');sK.createPriceLine({price:80,color:'#8f7aa8',lineStyle:2,lineWidth:1,axisLabelVisible:false});sK.createPriceLine({price:20,color:'#8f7aa8',lineStyle:2,lineWidth:1,axisLabelVisible:false});
+const sK=line(sc,'#ffd166'),sD=line(sc,'#d8b56d');sK.createPriceLine({price:80,color:'#8a7d62',lineStyle:2,lineWidth:1,axisLabelVisible:false});sK.createPriceLine({price:20,color:'#8a7d62',lineStyle:2,lineWidth:1,axisLabelVisible:false});
 let overlays=[];
 const charts=[mc,rc,mcd,sc];let syncing=false;
 charts.forEach(ch=>ch.timeScale().subscribeVisibleLogicalRangeChange(r=>{if(syncing||!r)return;syncing=true;charts.forEach(o=>o!==ch&&o.timeScale().setVisibleLogicalRange(r));syncing=false}));
@@ -427,16 +475,16 @@ function drawInd(){
   const c=D.map(b=>b.c),cols=['#ffd166','#ff9f5a','#c792ea','#7cc6fe'];
   if($('iEMA').checked)nums($('pEMA').value,[]).slice(0,4).forEach((n,j)=>{const s=line(mc,cols[j%4]);const d=ema(c,n);s.setData(toLine(d));overlays.push(s);legItems.push([`EMA ${n}`,cols[j%4],d])});
   if($('iSMA').checked)nums($('pSMA').value,[]).slice(0,3).forEach((n,j)=>{const col=['#7cc6fe','#a3e4ff','#5aa9e6'][j];const s=line(mc,col,1.5,{lineStyle:0});const d=sma(c,n);s.setData(toLine(d));overlays.push(s);legItems.push([`SMA ${n}`,col,d])});
-  if($('iBB').checked){const[n,k]=nums($('pBB').value,[20,2]);const b=boll(c,n,k||2);[['u',b.u],['m',b.m],['l',b.l]].forEach(([x,d])=>{const s=line(mc,'#8f7aa8',1,{lineStyle:x==='m'?2:0});s.setData(toLine(d));overlays.push(s)});legItems.push([`BB ${n},${k||2}`,'#8f7aa8',b.m])}
+  if($('iBB').checked){const[n,k]=nums($('pBB').value,[20,2]);const b=boll(c,n,k||2);[['u',b.u],['m',b.m],['l',b.l]].forEach(([x,d])=>{const s=line(mc,'#8a7d62',1,{lineStyle:x==='m'?2:0});s.setData(toLine(d));overlays.push(s)});legItems.push([`BB ${n},${k||2}`,'#8a7d62',b.m])}
   if($('iST').checked){const[n,f]=nums($('pST').value,[10,3]);const s=supertrend(D,n,f||3);
-    const up=line(mc,'#3ddc97',2),dn=line(mc,'#ff5c7a',2);
+    const up=line(mc,'#3fbf8f',2),dn=line(mc,'#e0656b',2);
     up.setData(s.line.map((v,i)=>v!=null&&s.dir[i]===1?{time:T(i),value:v}:{time:T(i)}));dn.setData(s.line.map((v,i)=>v!=null&&s.dir[i]===-1?{time:T(i),value:v}:{time:T(i)}));
-    overlays.push(up,dn);legItems.push([`Supertrend ${n},${f||3}`,'#3ddc97',s.line])}
-  volS.setData($('iVOL').checked?D.map((b,i)=>({time:T(i),value:b.v,color:b.c>=b.o?'rgba(61,220,151,.28)':'rgba(255,92,122,.28)'})):[]);
+    overlays.push(up,dn);legItems.push([`Supertrend ${n},${f||3}`,'#3fbf8f',s.line])}
+  volS.setData($('iVOL').checked?D.map((b,i)=>({time:T(i),value:b.v,color:hexA(b.c>=b.o?LOOK.up:LOOK.dn,.28)})):[]);
   $('pRSI').hidden=!$('iRSI').checked;$('pMACD').hidden=!$('iMACD').checked;$('pSTO').hidden=!$('iSTO').checked;
   const rp=nums($('pRSIp').value,[14])[0];rsiS.setData(toLine(rsi(c,rp)));$('pRSI').firstElementChild.textContent='RSI '+rp;
   const[f,s2,g]=nums($('pMACDp').value,[12,26,9]);const m=macd(c,f,s2||26,g||9);
-  mM.setData(toLine(m.m));mS.setData(toLine(m.s));mH.setData(m.h.map((v,i)=>v==null?{time:T(i)}:{time:T(i),value:v,color:v>=0?'rgba(61,220,151,.6)':'rgba(255,92,122,.6)'}));
+  mM.setData(toLine(m.m));mS.setData(toLine(m.s));mH.setData(m.h.map((v,i)=>v==null?{time:T(i)}:{time:T(i),value:v,color:v>=0?'rgba(63,191,143,.6)':'rgba(224,101,107,.6)'}));
   $('pMACD').firstElementChild.textContent=`MACD ${f},${s2||26},${g||9}`;
   const[k,sm,dd]=nums($('pSTOp').value,[14,3,3]);const so=stoch(D,k,sm||3,dd||3);sK.setData(toLine(so.k));sD.setData(toLine(so.d));
   $('pSTO').firstElementChild.textContent=`Stokastik ${k},${sm||3},${dd||3}`;
@@ -455,10 +503,10 @@ function runBT(){
       if(sl>0&&b.l<=pos.p*(1-sl)){px=Math.min(b.o,pos.p*(1-sl));why='zarar kes'}
       else if(tp>0&&b.h>=pos.p*(1+tp)){px=Math.max(b.o,pos.p*(1+tp));why='kâr al'}
       else if(evalGroup(cur.exit,i)){px=b.c;why='sinyal'}
-      if(px!=null){const r=(px*(1-fee))/(pos.p*(1+fee))-1;eq=pos.e*(1+r);trades.push({i0:pos.i,i1:i,p0:pos.p,p1:px,r,why});marks.push({time:T(i),position:'aboveBar',color:'#ff8fa3',shape:'arrowDown',text:'SAT'});pos=null}}
-    else if(evalGroup(cur.entry,i)){pos={i,p:b.c,e:eq};marks.push({time:T(i),position:'belowBar',color:'#3ddc97',shape:'arrowUp',text:'AL'})}
+      if(px!=null){const r=(px*(1-fee))/(pos.p*(1+fee))-1;eq=pos.e*(1+r);trades.push({i0:pos.i,i1:i,p0:pos.p,p1:px,r,why});marks.push({time:T(i),position:'aboveBar',color:'#e0656b',shape:'arrowDown',text:'SAT'});pos=null}}
+    else if(evalGroup(cur.entry,i)){pos={i,p:b.c,e:eq};marks.push({time:T(i),position:'belowBar',color:'#3fbf8f',shape:'arrowUp',text:'AL'})}
     const m=pos?pos.e*(b.c*(1-fee))/(pos.p*(1+fee)):eq;peak=Math.max(peak,m);mdd=Math.max(mdd,1-m/peak);curve.push({time:T(i),value:(m-1)*100})}
-  candle.setMarkers(marks);
+  lastMarks=marks;candle.setMarkers(marks);
   const last=D.length-1,openR=pos?(D[last].c*(1-fee))/(pos.p*(1+fee))-1:0,fin=pos?pos.e*(1+openR):eq;
   const wins=trades.filter(t=>t.r>0),gp=wins.reduce((s,t)=>s+t.r,0),gl=-trades.filter(t=>t.r<=0).reduce((s,t)=>s+t.r,0);
   const firstI=D.findIndex((b,i)=>i>0),bh=D[last].c/D[firstI].c-1;
@@ -471,9 +519,9 @@ function runBT(){
   if(pos)rows.push(`<tr><td>${dt(pos.i)}</td><td><span class="note">açık</span></td><td>${fmt(pos.p)} → ${fmt(D[last].c)}</td><td>${pc(openR)}</td></tr>`);
   $('trades').innerHTML=rows.reverse().join('')||'<tr><td colspan="4">Bu ayarlarla işlem oluşmadı.</td></tr>';
   $('res').hidden=false;
-  if(!eqChart){eqChart=LW.createChart($('eq'),{...theme,autoSize:true,timeScale:{...theme.timeScale,visible:false},rightPriceScale:{borderColor:'#3a2944'},handleScroll:false,handleScale:false});
-    eqS=eqChart.addAreaSeries({lineColor:'#ff8fa3',topColor:'rgba(255,143,163,.35)',bottomColor:'rgba(255,143,163,0)',lineWidth:2,priceFormat:{type:'custom',formatter:v=>v.toFixed(0)+'%'}});
-    bhS=line(eqChart,'#8f7aa8',1,{lineStyle:2})}
+  if(!eqChart){eqChart=LW.createChart($('eq'),{...theme,autoSize:true,timeScale:{...theme.timeScale,visible:false},rightPriceScale:{borderColor:'#2a251b'},handleScroll:false,handleScale:false});
+    eqS=eqChart.addAreaSeries({lineColor:'#d8b56d',topColor:'rgba(216,181,109,.35)',bottomColor:'rgba(216,181,109,0)',lineWidth:2,priceFormat:{type:'custom',formatter:v=>v.toFixed(0)+'%'}});
+    bhS=line(eqChart,'#8a7d62',1,{lineStyle:2})}
   eqS.setData(curve);bhS.setData(D.slice(1).map((b,j)=>({time:T(j+1),value:(b.c/D[firstI].c-1)*100})));eqChart.timeScale().fitContent();
   lastStats={strategyReturnPct:+((fin-1)*100).toFixed(2),buyHoldPct:+(bh*100).toFixed(2),trades:trades.length+(pos?1:0),winRatePct:trades.length?Math.round(wins.length/trades.length*100):0,maxDrawdownPct:+(mdd*100).toFixed(2),profitFactor:gl?+(gp/gl).toFixed(2):null,openPosition:!!pos,entrySignalNow:nowE,exitSignalNow:nowX,bars:D.length,lastTrades:trades.slice(-5).map(t=>({entry:dt(t.i0),exit:dt(t.i1),returnPct:+(t.r*100).toFixed(2),reason:t.why}))};
   st.strat=cur;saveSt();return lastStats}
@@ -488,11 +536,18 @@ const markTF=()=>document.querySelectorAll('#tfs button').forEach(b=>b.classList
 $('tfs').onclick=e=>{const tf=e.target.dataset.tf;if(!tf)return;st.tf=tf;markTF();load()};
 $('symSel').onchange=e=>{st.sym=e.target.value;load()};
 $('symIn').onkeydown=e=>{if(e.key!=='Enter')return;const s=e.target.value.trim().toUpperCase().replace(/[^A-Z0-9]/g,'');if(!s)return;if(!INFO[s]&&![...$('symSel').options].some(o=>o.value===s))$('symSel').insertAdjacentHTML('beforeend',`<option>${s}</option>`);$('symSel').value=s;st.sym=s;e.target.value='';load()};
+function lookUI(){$('lkUp').value=LOOK.up;$('lkDn').value=LOOK.dn;$('lkSt').value=LOOK.st;
+  document.querySelectorAll('#lkPal button').forEach(b=>b.classList.toggle('on',b.dataset.u===LOOK.up&&b.dataset.d===LOOK.dn))}
+function applyLook(){LSset('am.look',LOOK);mkCandle();if(typeof D!=='undefined'&&D&&D.length){candle.setData(D.map((b,i)=>cBar(b,i)));candle.setMarkers(lastMarks);drawInd()}lookUI()}
+$('lkPal').innerHTML=PALS.map(([n,u,d])=>`<button type="button" class="pal" data-u="${u}" data-d="${d}" title="${n}" aria-label="${n}"><i style="background:${u}"></i><i style="background:${d}"></i></button>`).join('');
+$('lkPal').onclick=e=>{const b=e.target.closest('button');if(!b)return;LOOK.up=b.dataset.u;LOOK.dn=b.dataset.d;applyLook()};
+$('lkUp').oninput=e=>{LOOK.up=e.target.value;applyLook()};$('lkDn').oninput=e=>{LOOK.dn=e.target.value;applyLook()};
+$('lkSt').onchange=e=>{LOOK.st=e.target.value;applyLook()};$('lkRs').onclick=()=>{LOOK={...LOOK0};applyLook()};lookUI();
 document.querySelectorAll('aside .ind input').forEach(el=>el.addEventListener('change',()=>{drawInd();if(!$('res').hidden)runBT()}));
 let timer=null,seq=0,dataSrc='';
 async function load(){const my=++seq;saveSt();$('sym').textContent=st.sym;$('src').textContent='yükleniyor';$('src').className='badge';
   const{d,live:isLive,src}=await getData(st.sym,st.tf);if(my!==seq)return;D=d;dataSrc=src;
-  candle.setData(D.map((b,i)=>({time:T(i),open:b.o,high:b.h,low:b.l,close:b.c})));
+  candle.setData(D.map((b,i)=>cBar(b,i)));
   drawInd();runBT();
   const n=D.length,show=Math.min(n,st.tf==='1Y'||st.tf==='1M'?n:180);mc.timeScale().setVisibleLogicalRange({from:n-show,to:n+2});
   head(isLive);clearInterval(timer);if(isLive)timer=setInterval(refresh,30000)}
@@ -500,7 +555,7 @@ function head(isLive){const n=D.length,b=D[n-1],p=D[n-2]||b,ch=b.c/p.c-1;$('last
   $('chg').textContent=`${ch>=0?'+':''}${(ch*100).toFixed(2)}%`;$('chg').className='chg '+(ch>=0?'pos':'neg');
   $('src').textContent=isLive?'canlı · '+dataSrc:'örnek veri';$('src').className='badge'+(isLive?' live':'')}
 async function refresh(){try{const d=mkt(st.sym)===0?await live(st.sym,st.tf):await yChart(st.sym,st.tf);const lastT=D[D.length-1].t;D=d;if(d[d.length-1].t!==lastT){load();return}
-  const i=D.length-1,b=D[i];candle.update({time:T(i),open:b.o,high:b.h,low:b.l,close:b.c});head(true)}catch(e){}}
+  const i=D.length-1,b=D[i];candle.update(cBar(b,i));head(true)}catch(e){}}
 markTF();fillPresets();renderConds();load();
 
 /* ---------- yapay zeka asistanı ---------- */
