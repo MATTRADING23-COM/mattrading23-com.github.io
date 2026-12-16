@@ -104,6 +104,12 @@ footer a:hover{color:var(--gold2)}
 .sugg button{font-size:13px;min-height:34px;border-radius:99px;border-color:var(--ln2)}
 #aiF{display:flex;gap:8px;padding:12px;border-top:1px solid var(--ln)}
 #aiIn{flex:1;resize:none;height:46px;font:16px/1.4 Inter,sans-serif;color:var(--ink);background:var(--pn2);border:1px solid var(--ln);border-radius:12px;padding:11px}
+.look label{gap:8px}
+.look select{flex:1 1 100%}
+.pal.on,.pal.on:hover{background:var(--pn2);box-shadow:0 0 0 2px var(--gold)}
+input[type=color]{width:44px;height:36px;min-height:0;padding:3px;border-radius:9px;background:var(--pn);cursor:pointer}
+input[type=color]::-webkit-color-swatch-wrapper{padding:0}input[type=color]::-webkit-color-swatch{border:0;border-radius:6px}
+.pal{display:flex;gap:0;padding:4px;min-height:34px;border-radius:99px}.pal i{display:block;width:14px;height:14px}.pal i:first-child{border-radius:7px 0 0 7px}.pal i:last-child{border-radius:0 7px 7px 0}
 [hidden]{display:none!important}
 nav.tabs{display:flex;flex-wrap:wrap;gap:4px 26px;padding:0 clamp(14px,2.6vw,36px);margin-bottom:14px;border-bottom:1px solid var(--ln)}
 nav.tabs button,nav.tabs button:hover{background:none;border:0;border-bottom:2px solid transparent;border-radius:0;padding:10px 0 12px;min-height:44px;color:var(--mut);box-shadow:none;font-weight:500}
@@ -191,6 +197,15 @@ nav.tabs .on .cnt{background:var(--gold);color:#1a1408}
         <div class="ir"><label><input type="checkbox" id="iRSI" checked><span class="sw" style="background:#d8b56d"></span>RSI</label><input type="text" id="pRSIp" value="14" aria-label="RSI periyodu"></div>
         <div class="ir"><label><input type="checkbox" id="iMACD" checked><span class="sw" style="background:#7cc6fe"></span>MACD</label><input type="text" id="pMACDp" value="12,26,9" aria-label="MACD hızlı, yavaş, sinyal"></div>
         <div class="ir"><label><input type="checkbox" id="iSTO"><span class="sw" style="background:#ffd166"></span>Stokastik</label><input type="text" id="pSTOp" value="14,3,3" aria-label="Stokastik K, yumuşatma, D"></div>
+      </div>
+    </section>
+    <section>
+      <h2>Mum görünümü</h2>
+      <div class="box">
+        <div class="row look"><label>Yükseliş <input type="color" id="lkUp" value="#3fbf8f" aria-label="Yükseliş mumu rengi"></label><label>Düşüş <input type="color" id="lkDn" value="#e0656b" aria-label="Düşüş mumu rengi"></label>
+          <select id="lkSt" aria-label="Mum stili" style="flex:1"><option value="fill">Dolu mum</option><option value="hollow">İçi boş mum</option><option value="bar">Çubuk (OHLC)</option><option value="line">Çizgi</option></select></div>
+        <div class="row" id="lkPal" role="group" aria-label="Hazır renkler"></div>
+        <div class="row" style="justify-content:space-between"><span class="note">Seçimin bu tarayıcıda saklanır.</span><button id="lkRs" type="button">Varsayılana dön</button></div>
       </div>
     </section>
     <section>
@@ -428,7 +443,16 @@ const LW=window.LightweightCharts;
 const theme={layout:{background:{type:'solid',color:'#0b0a08'},textColor:'#a59c89',fontFamily:'Inter, sans-serif',attributionLogo:false},grid:{vertLines:{color:'#17150f'},horzLines:{color:'#17150f'}},rightPriceScale:{borderColor:'#2a251b',minimumWidth:72},timeScale:{borderColor:'#2a251b',timeVisible:true,secondsVisible:false},crosshair:{mode:0}};
 $('main').innerHTML='';
 const mc=LW.createChart($('main'),{...theme,autoSize:true});
-const candle=mc.addCandlestickSeries({upColor:'#3fbf8f',downColor:'#e0656b',borderVisible:false,wickUpColor:'#3fbf8f',wickDownColor:'#e0656b'});
+const LOOK0={up:'#3fbf8f',dn:'#e0656b',st:'fill'};let LOOK={...LOOK0,...LS('am.look',{})};
+const PALS=[['Zümrüt / Mercan','#3fbf8f','#e0656b'],['Klasik','#26a69a','#ef5350'],['Altın / Gri','#d8b56d','#6f6757'],['Mavi / Turuncu','#4ea1ff','#ff9f43'],['Beyaz / Siyah','#e8e2d6','#5a5247']];
+const hexA=(h,a)=>{const n=parseInt(h.slice(1),16);return `rgba(${n>>16&255},${n>>8&255},${n&255},${a})`};
+let candle=null;
+function mkCandle(){if(candle){mc.removeSeries(candle);candle=null}const{up,dn,st}=LOOK;
+  if(st==='bar')candle=mc.addBarSeries({upColor:up,downColor:dn,thinBars:false});
+  else if(st==='line')candle=mc.addLineSeries({color:up,lineWidth:2,priceLineVisible:true});
+  else candle=mc.addCandlestickSeries({upColor:st==='hollow'?'rgba(0,0,0,0)':up,downColor:dn,borderVisible:st==='hollow',borderUpColor:up,borderDownColor:dn,wickUpColor:up,wickDownColor:dn})}
+let lastMarks=[];const cBar=(b,i)=>LOOK.st==='line'?{time:T(i),value:b.c}:{time:T(i),open:b.o,high:b.h,low:b.l,close:b.c};
+mkCandle();
 const volS=mc.addHistogramSeries({priceScaleId:'vol',priceFormat:{type:'volume'},lastValueVisible:false,priceLineVisible:false});
 mc.priceScale('vol').applyOptions({scaleMargins:{top:0.82,bottom:0}});
 const sub=id=>LW.createChart($(id),{...theme,autoSize:true,timeScale:{...theme.timeScale,visible:false}});
@@ -456,7 +480,7 @@ function drawInd(){
     const up=line(mc,'#3fbf8f',2),dn=line(mc,'#e0656b',2);
     up.setData(s.line.map((v,i)=>v!=null&&s.dir[i]===1?{time:T(i),value:v}:{time:T(i)}));dn.setData(s.line.map((v,i)=>v!=null&&s.dir[i]===-1?{time:T(i),value:v}:{time:T(i)}));
     overlays.push(up,dn);legItems.push([`Supertrend ${n},${f||3}`,'#3fbf8f',s.line])}
-  volS.setData($('iVOL').checked?D.map((b,i)=>({time:T(i),value:b.v,color:b.c>=b.o?'rgba(63,191,143,.28)':'rgba(224,101,107,.28)'})):[]);
+  volS.setData($('iVOL').checked?D.map((b,i)=>({time:T(i),value:b.v,color:hexA(b.c>=b.o?LOOK.up:LOOK.dn,.28)})):[]);
   $('pRSI').hidden=!$('iRSI').checked;$('pMACD').hidden=!$('iMACD').checked;$('pSTO').hidden=!$('iSTO').checked;
   const rp=nums($('pRSIp').value,[14])[0];rsiS.setData(toLine(rsi(c,rp)));$('pRSI').firstElementChild.textContent='RSI '+rp;
   const[f,s2,g]=nums($('pMACDp').value,[12,26,9]);const m=macd(c,f,s2||26,g||9);
@@ -482,7 +506,7 @@ function runBT(){
       if(px!=null){const r=(px*(1-fee))/(pos.p*(1+fee))-1;eq=pos.e*(1+r);trades.push({i0:pos.i,i1:i,p0:pos.p,p1:px,r,why});marks.push({time:T(i),position:'aboveBar',color:'#e0656b',shape:'arrowDown',text:'SAT'});pos=null}}
     else if(evalGroup(cur.entry,i)){pos={i,p:b.c,e:eq};marks.push({time:T(i),position:'belowBar',color:'#3fbf8f',shape:'arrowUp',text:'AL'})}
     const m=pos?pos.e*(b.c*(1-fee))/(pos.p*(1+fee)):eq;peak=Math.max(peak,m);mdd=Math.max(mdd,1-m/peak);curve.push({time:T(i),value:(m-1)*100})}
-  candle.setMarkers(marks);
+  lastMarks=marks;candle.setMarkers(marks);
   const last=D.length-1,openR=pos?(D[last].c*(1-fee))/(pos.p*(1+fee))-1:0,fin=pos?pos.e*(1+openR):eq;
   const wins=trades.filter(t=>t.r>0),gp=wins.reduce((s,t)=>s+t.r,0),gl=-trades.filter(t=>t.r<=0).reduce((s,t)=>s+t.r,0);
   const firstI=D.findIndex((b,i)=>i>0),bh=D[last].c/D[firstI].c-1;
@@ -512,11 +536,18 @@ const markTF=()=>document.querySelectorAll('#tfs button').forEach(b=>b.classList
 $('tfs').onclick=e=>{const tf=e.target.dataset.tf;if(!tf)return;st.tf=tf;markTF();load()};
 $('symSel').onchange=e=>{st.sym=e.target.value;load()};
 $('symIn').onkeydown=e=>{if(e.key!=='Enter')return;const s=e.target.value.trim().toUpperCase().replace(/[^A-Z0-9]/g,'');if(!s)return;if(!INFO[s]&&![...$('symSel').options].some(o=>o.value===s))$('symSel').insertAdjacentHTML('beforeend',`<option>${s}</option>`);$('symSel').value=s;st.sym=s;e.target.value='';load()};
+function lookUI(){$('lkUp').value=LOOK.up;$('lkDn').value=LOOK.dn;$('lkSt').value=LOOK.st;
+  document.querySelectorAll('#lkPal button').forEach(b=>b.classList.toggle('on',b.dataset.u===LOOK.up&&b.dataset.d===LOOK.dn))}
+function applyLook(){LSset('am.look',LOOK);mkCandle();if(typeof D!=='undefined'&&D&&D.length){candle.setData(D.map((b,i)=>cBar(b,i)));candle.setMarkers(lastMarks);drawInd()}lookUI()}
+$('lkPal').innerHTML=PALS.map(([n,u,d])=>`<button type="button" class="pal" data-u="${u}" data-d="${d}" title="${n}" aria-label="${n}"><i style="background:${u}"></i><i style="background:${d}"></i></button>`).join('');
+$('lkPal').onclick=e=>{const b=e.target.closest('button');if(!b)return;LOOK.up=b.dataset.u;LOOK.dn=b.dataset.d;applyLook()};
+$('lkUp').oninput=e=>{LOOK.up=e.target.value;applyLook()};$('lkDn').oninput=e=>{LOOK.dn=e.target.value;applyLook()};
+$('lkSt').onchange=e=>{LOOK.st=e.target.value;applyLook()};$('lkRs').onclick=()=>{LOOK={...LOOK0};applyLook()};lookUI();
 document.querySelectorAll('aside .ind input').forEach(el=>el.addEventListener('change',()=>{drawInd();if(!$('res').hidden)runBT()}));
 let timer=null,seq=0,dataSrc='';
 async function load(){const my=++seq;saveSt();$('sym').textContent=st.sym;$('src').textContent='yükleniyor';$('src').className='badge';
   const{d,live:isLive,src}=await getData(st.sym,st.tf);if(my!==seq)return;D=d;dataSrc=src;
-  candle.setData(D.map((b,i)=>({time:T(i),open:b.o,high:b.h,low:b.l,close:b.c})));
+  candle.setData(D.map((b,i)=>cBar(b,i)));
   drawInd();runBT();
   const n=D.length,show=Math.min(n,st.tf==='1Y'||st.tf==='1M'?n:180);mc.timeScale().setVisibleLogicalRange({from:n-show,to:n+2});
   head(isLive);clearInterval(timer);if(isLive)timer=setInterval(refresh,30000)}
@@ -524,7 +555,7 @@ function head(isLive){const n=D.length,b=D[n-1],p=D[n-2]||b,ch=b.c/p.c-1;$('last
   $('chg').textContent=`${ch>=0?'+':''}${(ch*100).toFixed(2)}%`;$('chg').className='chg '+(ch>=0?'pos':'neg');
   $('src').textContent=isLive?'canlı · '+dataSrc:'örnek veri';$('src').className='badge'+(isLive?' live':'')}
 async function refresh(){try{const d=mkt(st.sym)===0?await live(st.sym,st.tf):await yChart(st.sym,st.tf);const lastT=D[D.length-1].t;D=d;if(d[d.length-1].t!==lastT){load();return}
-  const i=D.length-1,b=D[i];candle.update({time:T(i),open:b.o,high:b.h,low:b.l,close:b.c});head(true)}catch(e){}}
+  const i=D.length-1,b=D[i];candle.update(cBar(b,i));head(true)}catch(e){}}
 markTF();fillPresets();renderConds();load();
 
 /* ---------- yapay zeka asistanı ---------- */
