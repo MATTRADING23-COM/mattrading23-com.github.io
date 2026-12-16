@@ -2,10 +2,17 @@
 
 Teknik analiz ve algoritmik strateji sitesi (MAT TRADING): 15 dakikalıktan yıllığa mum grafikleri, EMA / SMA / Bollinger / Supertrend / RSI / MACD / Stokastik indikatörleri, kendi AL-SAT kurallarını kurup geçmiş veride test etme (backtest).
 
-- Tek dosya: `index.html` (grafikler için lightweight-charts CDN'den yüklenir).
+- Sitenin yayınlanan dosyaları `public/` klasöründedir (`public/index.html` tek sayfa uygulama).
+- Tek dosya: `public/index.html` (grafikler için lightweight-charts CDN'den yüklenir).
 - Kripto verisi Binance'in herkese açık API'sinden canlı gelir (`api.binance.com`, engelliyse `data-api.binance.vision`). BIST, ABD hisseleri, forex ve emtia, veri vekili kurulmadıkça örnek veridir.
 
-## Yayın (GitHub Pages)
+## Yayın (Cloudflare Pages, gizli depo)
+
+Depo gizli (private) tutulabilsin diye site Cloudflare Pages'ten yayınlanır. Cloudflare yalnız `public/` klasörünü yayınlar; README, `worker/` ve `.github/` dışarıdan görünmez.
+
+Cloudflare'de proje ayarı: Framework preset **None**, Build command **exit 0**, Build output directory **public**, Production branch **main**. `main` dalına her gönderimde site otomatik güncellenir.
+
+## Eski yayın (GitHub Pages)
 
 `main` dalına her gönderimde `.github/workflows/pages.yml` siteyi GitHub Pages'e yükler. İlk kurulum için bir kez:
 
