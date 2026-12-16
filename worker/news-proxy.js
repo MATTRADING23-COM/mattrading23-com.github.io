@@ -1,5 +1,5 @@
 /*
- * Algoritma Masası veri vekili (Cloudflare Worker, ücretsiz plan yeterli)
+ * MAT TRADING veri vekili (Cloudflare Worker, ücretsiz plan yeterli)
  *
  *  GET /news?q=<arama>&hl=tr|en   Google Haberler RSS -> JSON  {items:[{title,url,src,t}]}
  *  GET /chart?s=<sembol>&interval=<15m|30m|60m|1d|1wk|1mo>&range=<5d|60d|730d|10y|max>

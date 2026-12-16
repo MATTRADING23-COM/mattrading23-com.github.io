@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Algoritma Masası</title>
-<meta name="claude:search" content="Algoritma Masası is a technical analysis web app with candlestick charts for crypto, BIST, US stocks and forex across 15m to yearly timeframes. Users toggle indicators such as EMA, SMA, Bollinger, Supertrend, RSI, MACD and Stochastic, then build their own buy and sell rules and backtest them, and can chat with an AI strategy assistant that explains indicators and builds strategies for them. It has a dark trading terminal look, similar to TradingView-style charting tools.">
+<title>MAT TRADING</title>
+<meta name="claude:search" content="MAT TRADING is a technical analysis web app with candlestick charts for crypto, BIST, US stocks and forex across 15m to yearly timeframes. Users toggle indicators such as EMA, SMA, Bollinger, Supertrend, RSI, MACD and Stochastic, then build their own buy and sell rules and backtest them, and can chat with an AI strategy assistant that explains indicators and builds strategies for them. It has a dark trading terminal look, similar to TradingView-style charting tools.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Inter+Tight:wght@300;500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -13,7 +13,7 @@
 body{margin:0;background:radial-gradient(1200px 420px at 12% -120px,rgba(216,181,109,.13),transparent 70%),radial-gradient(900px 380px at 100% -160px,rgba(216,181,109,.07),transparent 70%),var(--bg);background-attachment:fixed;color:var(--ink);font:15px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;font-feature-settings:"tnum" 1,"cv11" 1;-webkit-font-smoothing:antialiased}
 ::selection{background:rgba(216,181,109,.35)}
 h1,h2,h3{margin:0}
-h1{font:500 clamp(30px,4.2vw,46px)/1 var(--serif);letter-spacing:.01em;background:var(--goldg);-webkit-background-clip:text;background-clip:text;color:transparent}
+h1{font:600 clamp(28px,3.8vw,42px)/1 var(--serif);letter-spacing:.12em;background:var(--goldg);-webkit-background-clip:text;background-clip:text;color:transparent}
 h2{font:600 22px/1.2 var(--serif);letter-spacing:.01em;color:var(--ink)}
 h3{font:500 12px/1.3 Inter,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--gold)}
 button,select,input{font:inherit;color:var(--ink);background:var(--pn2);border:1px solid var(--ln);border-radius:10px;min-height:40px;padding:6px 12px;transition:border-color .15s,background .15s,color .15s,box-shadow .15s}
@@ -110,6 +110,16 @@ footer a:hover{color:var(--gold2)}
 input[type=color]{width:44px;height:36px;min-height:0;padding:3px;border-radius:9px;background:var(--pn);cursor:pointer}
 input[type=color]::-webkit-color-swatch-wrapper{padding:0}input[type=color]::-webkit-color-swatch{border:0;border-radius:6px}
 .pal{display:flex;gap:0;padding:4px;min-height:34px;border-radius:99px}.pal i{display:block;width:14px;height:14px}.pal i:first-child{border-radius:7px 0 0 7px}.pal i:last-child{border-radius:0 7px 7px 0}
+.tools{position:absolute;right:84px;top:8px;z-index:4;display:flex;gap:6px}
+.tools button{min-height:32px;padding:0 12px;font-size:13px;background:rgba(19,17,13,.82);backdrop-filter:blur(6px);border-color:var(--ln2)}
+body.wide main{grid-template-columns:minmax(0,1fr)}body.wide main>aside{display:none}body.wide .charts{border-right:0}
+body.fs{overflow:hidden}
+body.fs #chartBar{position:fixed;top:0;left:0;right:0;z-index:41;background:var(--bg);padding-top:12px;margin:0;border-bottom:1px solid var(--ln)}
+body.fs .charts{position:fixed;inset:var(--barh,0px) 0 0 0;z-index:40;background:var(--bg);overflow-y:auto;border:0}
+body.fs #main{height:calc(100dvh - var(--subs,0px) - var(--barh,0px))}
+body.fs #aiBtn,body.fs #toasts{display:none}
+@media(max-width:1000px){#pnlBtn{display:none}}
+@media(max-width:600px){.tools{right:76px;top:auto;bottom:34px}body.fs #symIn{display:none}body.fs #chartBar{flex-wrap:nowrap;padding-bottom:10px}body.fs #symSel{flex:none;width:120px}body.fs .tfs{flex-wrap:nowrap;overflow-x:auto}body.fs .tfs button{min-width:40px;flex:none}}
 [hidden]{display:none!important}
 nav.tabs{display:flex;flex-wrap:wrap;gap:4px 26px;padding:0 clamp(14px,2.6vw,36px);margin-bottom:14px;border-bottom:1px solid var(--ln)}
 nav.tabs button,nav.tabs button:hover{background:none;border:0;border-bottom:2px solid transparent;border-radius:0;padding:10px 0 12px;min-height:44px;color:var(--mut);box-shadow:none;font-weight:500}
@@ -150,9 +160,9 @@ nav.tabs .on .cnt{background:var(--gold);color:#1a1408}
 <body>
 <header>
   <div class="brand">
-    <span class="mark" aria-hidden="true">A</span>
+    <span class="mark" aria-hidden="true">M</span>
     <div>
-    <h1>Algoritma Masası</h1>
+    <h1>MAT TRADING</h1>
     <div class="note">Grafik, indikatör ve kendi stratejini kur, geçmişte test et.</div>
     </div>
   </div>
@@ -173,7 +183,7 @@ nav.tabs .on .cnt{background:var(--gold);color:#1a1408}
 </div>
 <main id="vChart" class="view">
   <div class="charts">
-    <div class="wrap"><div id="leg"></div><div id="main"><div id="load">Grafik yükleniyor…</div></div></div>
+    <div class="wrap"><div id="leg"></div><div class="tools"><button id="pnlBtn" type="button" title="Sağ paneli gizle veya göster">Paneli gizle</button><button id="fsBtn" type="button" title="Tam ekran (çıkmak için Esc)">⛶ Tam ekran</button></div><div id="main"><div id="load">Grafik yükleniyor…</div></div></div>
     <div class="sub" id="pRSI"><span class="lbl">RSI</span></div>
     <div class="sub" id="pMACD"><span class="lbl">MACD</span></div>
     <div class="sub" id="pSTO"><span class="lbl">Stokastik</span></div>
@@ -536,6 +546,16 @@ const markTF=()=>document.querySelectorAll('#tfs button').forEach(b=>b.classList
 $('tfs').onclick=e=>{const tf=e.target.dataset.tf;if(!tf)return;st.tf=tf;markTF();load()};
 $('symSel').onchange=e=>{st.sym=e.target.value;load()};
 $('symIn').onkeydown=e=>{if(e.key!=='Enter')return;const s=e.target.value.trim().toUpperCase().replace(/[^A-Z0-9]/g,'');if(!s)return;if(!INFO[s]&&![...$('symSel').options].some(o=>o.value===s))$('symSel').insertAdjacentHTML('beforeend',`<option>${s}</option>`);$('symSel').value=s;st.sym=s;e.target.value='';load()};
+function fsSubs(){let h=0;document.querySelectorAll('.charts .sub').forEach(e=>{if(e.offsetParent!==null)h+=e.offsetHeight});document.body.style.setProperty('--subs',h+'px');document.body.style.setProperty('--barh',$('chartBar').offsetHeight+'px')}
+document.querySelectorAll('aside .ind input').forEach(el=>el.addEventListener('change',()=>setTimeout(fsSubs,0)));addEventListener('resize',fsSubs);
+function setFs(on){document.body.classList.toggle('fs',on);$('fsBtn').textContent=on?'× Tam ekrandan çık':'⛶ Tam ekran';fsSubs();
+  try{if(on&&!document.fullscreenElement&&document.documentElement.requestFullscreen)document.documentElement.requestFullscreen().catch(()=>{});
+      if(!on&&document.fullscreenElement)document.exitFullscreen().catch(()=>{})}catch(e){}}
+$('fsBtn').onclick=()=>setFs(!document.body.classList.contains('fs'));
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&document.body.classList.contains('fs'))setFs(false)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.classList.contains('fs'))setFs(false)});
+function setWide(on){document.body.classList.toggle('wide',on);$('pnlBtn').textContent=on?'Paneli göster':'Paneli gizle';LSset('am.wide',on)}
+$('pnlBtn').onclick=()=>setWide(!document.body.classList.contains('wide'));setWide(!!LS('am.wide',false));
 function lookUI(){$('lkUp').value=LOOK.up;$('lkDn').value=LOOK.dn;$('lkSt').value=LOOK.st;
   document.querySelectorAll('#lkPal button').forEach(b=>b.classList.toggle('on',b.dataset.u===LOOK.up&&b.dataset.d===LOOK.dn))}
 function applyLook(){LSset('am.look',LOOK);mkCandle();if(typeof D!=='undefined'&&D&&D.length){candle.setData(D.map((b,i)=>cBar(b,i)));candle.setMarkers(lastMarks);drawInd()}lookUI()}
@@ -582,7 +602,7 @@ const TOOLS=[
  {name:'set_indicators',description:'Grafikteki indikatörleri açar/kapatır ve parametrelerini ayarlar. Yalnızca verilen alanlar değişir.',inputSchema:{type:'object',properties:{ema:{type:'string',description:'ör. "9,21,50" veya "" kapatır'},sma:{type:'string'},bollinger:{type:'string',description:'"20,2"'},supertrend:{type:'string',description:'"10,3"'},rsi:{type:'string'},macd:{type:'string',description:'"12,26,9"'},stoch:{type:'string',description:'"14,3,3"'}}},
   execute:o=>{const map={ema:['iEMA','pEMA'],sma:['iSMA','pSMA'],bollinger:['iBB','pBB'],supertrend:['iST','pST'],rsi:['iRSI','pRSIp'],macd:['iMACD','pMACDp'],stoch:['iSTO','pSTOp']};
    for(const k in map)if(o[k]!=null){const v=String(o[k]).trim();$(map[k][0]).checked=!!v;if(v)$(map[k][1]).value=v.replace(/[^0-9.,]/g,'')}drawInd();runBT();return{ok:true}}}];
-const SYS=`Sen "Algoritma Masası" sitesindeki Türkçe konuşan teknik analiz ve algoritmik strateji asistanısın. Kullanıcıya her zaman Türkçe, sade ve samimi cevap ver; kısa paragraflar kullan, gerekirse madde işareti ("- ") kullan, tablo kullanma.
+const SYS=`Sen "MAT TRADING" sitesindeki Türkçe konuşan teknik analiz ve algoritmik strateji asistanısın. Kullanıcıya her zaman Türkçe, sade ve samimi cevap ver; kısa paragraflar kullan, gerekirse madde işareti ("- ") kullan, tablo kullanma.
 Araçların var: get_chart_state (önce bununla grafiğe bak), set_chart, set_indicators, set_strategy. Kullanıcı bir strateji isterse set_strategy ile kur (sonuç otomatik test edilir), sonra sonuçları (getiri, al-tut, işlem sayısı, kazanma oranı, en büyük düşüş) yorumla ve gerekirse bir iyileştirme dene. Grafik yorumu istenirse get_chart_state ile gerçek değerlere dayan, uydurma.
 Strateji koşulu: {a, ap, op, b, bp}. Operandlar: close, open, high, low, ema(ap=periyot), sma(ap=periyot), rsi(ap=periyot), macd, macds (MACD sinyal), macdh (histogram), st (Supertrend çizgisi; close>st yükseliş trendi demek), bbu/bbm/bbl (Bollinger üst/orta/alt), stk/std (Stokastik K/D), vol (hacim), vsma(ap=periyot, hacim ortalaması), num (sabit sayı, değeri bp'de veya ap'de). Operatörler: ">" , "<", "xa" (yukarı keser), "xb" (aşağı keser). entry ve exit grupları logic "and" ya da "or" alır. sl/tp yüzde, 0 = kullanılmaz. Yalnızca long (alış) işlemi yapılır; giriş sinyal mumunun kapanışındadır.
 Zaman dilimleri: 15m,30m,1h,4h,1d,1w,1M,1Y. Kripto Binance sembolleri (BTCUSDT gibi) canlı olabilir; BIST, ABD hisseleri, forex ve emtia veri vekili kuruluysa Yahoo'dan canlı, değilse örnek veridir; veri kaynağı "örnek veri" ise bunu kısaca belirt.

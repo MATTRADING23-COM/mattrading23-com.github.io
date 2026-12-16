@@ -1,6 +1,6 @@
 # mattrading
 
-Teknik analiz ve algoritmik strateji sitesi (Algoritma Masası): 15 dakikalıktan yıllığa mum grafikleri, EMA / SMA / Bollinger / Supertrend / RSI / MACD / Stokastik indikatörleri, kendi AL-SAT kurallarını kurup geçmiş veride test etme (backtest).
+Teknik analiz ve algoritmik strateji sitesi (MAT TRADING): 15 dakikalıktan yıllığa mum grafikleri, EMA / SMA / Bollinger / Supertrend / RSI / MACD / Stokastik indikatörleri, kendi AL-SAT kurallarını kurup geçmiş veride test etme (backtest).
 
 - Tek dosya: `index.html` (grafikler için lightweight-charts CDN'den yüklenir).
 - Kripto verisi Binance'in herkese açık API'sinden canlı gelir (`api.binance.com`, engelliyse `data-api.binance.vision`). BIST, ABD hisseleri, forex ve emtia, veri vekili kurulmadıkça örnek veridir.
