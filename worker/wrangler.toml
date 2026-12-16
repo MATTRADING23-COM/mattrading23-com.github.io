@@ -4,4 +4,4 @@ compatibility_date = "2026-12-01"
 
 [vars]
 # Virgülle ayrılmış izinli site adresleri (ör. kendi alan adın eklenebilir)
-ALLOWED_ORIGINS = "https://mattrading23-com.github.io"
+ALLOWED_ORIGINS = "https://mattrading.pages.dev,https://mattrading23-com.github.io"
