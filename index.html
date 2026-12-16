@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Algoritma Masası</title>
-<meta name="claude:search" content="Algoritma Masası is a technical analysis web app with candlestick charts for crypto, BIST, US stocks and forex across 15m to yearly timeframes. Users toggle indicators such as EMA, SMA, Bollinger, Supertrend, RSI, MACD and Stochastic, then build their own buy and sell rules and backtest them, and can chat with an AI strategy assistant that explains indicators and builds strategies for them. It has a dark trading terminal look, similar to TradingView-style charting tools.">
+<title>MAT TRADING</title>
+<meta name="claude:search" content="MAT TRADING is a technical analysis web app with candlestick charts for crypto, BIST, US stocks and forex across 15m to yearly timeframes. Users toggle indicators such as EMA, SMA, Bollinger, Supertrend, RSI, MACD and Stochastic, then build their own buy and sell rules and backtest them, and can chat with an AI strategy assistant that explains indicators and builds strategies for them. It has a dark trading terminal look, similar to TradingView-style charting tools.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Inter+Tight:wght@300;500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -13,7 +13,7 @@
 body{margin:0;background:radial-gradient(1200px 420px at 12% -120px,rgba(216,181,109,.13),transparent 70%),radial-gradient(900px 380px at 100% -160px,rgba(216,181,109,.07),transparent 70%),var(--bg);background-attachment:fixed;color:var(--ink);font:15px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;font-feature-settings:"tnum" 1,"cv11" 1;-webkit-font-smoothing:antialiased}
 ::selection{background:rgba(216,181,109,.35)}
 h1,h2,h3{margin:0}
-h1{font:500 clamp(30px,4.2vw,46px)/1 var(--serif);letter-spacing:.01em;background:var(--goldg);-webkit-background-clip:text;background-clip:text;color:transparent}
+h1{font:600 clamp(28px,3.8vw,42px)/1 var(--serif);letter-spacing:.12em;background:var(--goldg);-webkit-background-clip:text;background-clip:text;color:transparent}
 h2{font:600 22px/1.2 var(--serif);letter-spacing:.01em;color:var(--ink)}
 h3{font:500 12px/1.3 Inter,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--gold)}
 button,select,input{font:inherit;color:var(--ink);background:var(--pn2);border:1px solid var(--ln);border-radius:10px;min-height:40px;padding:6px 12px;transition:border-color .15s,background .15s,color .15s,box-shadow .15s}
@@ -160,9 +160,9 @@ nav.tabs .on .cnt{background:var(--gold);color:#1a1408}
 <body>
 <header>
   <div class="brand">
-    <span class="mark" aria-hidden="true">A</span>
+    <span class="mark" aria-hidden="true">M</span>
     <div>
-    <h1>Algoritma Masası</h1>
+    <h1>MAT TRADING</h1>
     <div class="note">Grafik, indikatör ve kendi stratejini kur, geçmişte test et.</div>
     </div>
   </div>
@@ -602,7 +602,7 @@ const TOOLS=[
  {name:'set_indicators',description:'Grafikteki indikatörleri açar/kapatır ve parametrelerini ayarlar. Yalnızca verilen alanlar değişir.',inputSchema:{type:'object',properties:{ema:{type:'string',description:'ör. "9,21,50" veya "" kapatır'},sma:{type:'string'},bollinger:{type:'string',description:'"20,2"'},supertrend:{type:'string',description:'"10,3"'},rsi:{type:'string'},macd:{type:'string',description:'"12,26,9"'},stoch:{type:'string',description:'"14,3,3"'}}},
   execute:o=>{const map={ema:['iEMA','pEMA'],sma:['iSMA','pSMA'],bollinger:['iBB','pBB'],supertrend:['iST','pST'],rsi:['iRSI','pRSIp'],macd:['iMACD','pMACDp'],stoch:['iSTO','pSTOp']};
    for(const k in map)if(o[k]!=null){const v=String(o[k]).trim();$(map[k][0]).checked=!!v;if(v)$(map[k][1]).value=v.replace(/[^0-9.,]/g,'')}drawInd();runBT();return{ok:true}}}];
-const SYS=`Sen "Algoritma Masası" sitesindeki Türkçe konuşan teknik analiz ve algoritmik strateji asistanısın. Kullanıcıya her zaman Türkçe, sade ve samimi cevap ver; kısa paragraflar kullan, gerekirse madde işareti ("- ") kullan, tablo kullanma.
+const SYS=`Sen "MAT TRADING" sitesindeki Türkçe konuşan teknik analiz ve algoritmik strateji asistanısın. Kullanıcıya her zaman Türkçe, sade ve samimi cevap ver; kısa paragraflar kullan, gerekirse madde işareti ("- ") kullan, tablo kullanma.
 Araçların var: get_chart_state (önce bununla grafiğe bak), set_chart, set_indicators, set_strategy. Kullanıcı bir strateji isterse set_strategy ile kur (sonuç otomatik test edilir), sonra sonuçları (getiri, al-tut, işlem sayısı, kazanma oranı, en büyük düşüş) yorumla ve gerekirse bir iyileştirme dene. Grafik yorumu istenirse get_chart_state ile gerçek değerlere dayan, uydurma.
 Strateji koşulu: {a, ap, op, b, bp}. Operandlar: close, open, high, low, ema(ap=periyot), sma(ap=periyot), rsi(ap=periyot), macd, macds (MACD sinyal), macdh (histogram), st (Supertrend çizgisi; close>st yükseliş trendi demek), bbu/bbm/bbl (Bollinger üst/orta/alt), stk/std (Stokastik K/D), vol (hacim), vsma(ap=periyot, hacim ortalaması), num (sabit sayı, değeri bp'de veya ap'de). Operatörler: ">" , "<", "xa" (yukarı keser), "xb" (aşağı keser). entry ve exit grupları logic "and" ya da "or" alır. sl/tp yüzde, 0 = kullanılmaz. Yalnızca long (alış) işlemi yapılır; giriş sinyal mumunun kapanışındadır.
 Zaman dilimleri: 15m,30m,1h,4h,1d,1w,1M,1Y. Kripto Binance sembolleri (BTCUSDT gibi) canlı olabilir; BIST, ABD hisseleri, forex ve emtia veri vekili kuruluysa Yahoo'dan canlı, değilse örnek veridir; veri kaynağı "örnek veri" ise bunu kısaca belirt.
