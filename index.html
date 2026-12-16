@@ -4,6 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>MAT TRADING</title>
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/icon-32.png">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0b0a08">
 <meta name="claude:search" content="MAT TRADING is a technical analysis web app with candlestick charts for crypto, BIST, US stocks and forex across 15m to yearly timeframes. Users toggle indicators such as EMA, SMA, Bollinger, Supertrend, RSI, MACD and Stochastic, then build their own buy and sell rules and backtest them, and can chat with an AI strategy assistant that explains indicators and builds strategies for them. It has a dark trading terminal look, similar to TradingView-style charting tools.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Inter+Tight:wght@300;500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -27,7 +32,7 @@ input:focus,select:focus{border-color:var(--gold3);outline:none;box-shadow:0 0 0
 .on,.on:hover{background:var(--goldg);color:#1a1408;border-color:transparent;font-weight:600;box-shadow:0 4px 18px rgba(216,181,109,.22)}
 header{display:flex;flex-wrap:wrap;gap:14px 28px;align-items:flex-end;justify-content:space-between;padding:26px clamp(14px,2.6vw,36px) 16px}
 .brand{display:flex;gap:14px;align-items:center}
-.mark{flex:none;width:46px;height:46px;border-radius:13px;display:grid;place-items:center;background:var(--goldg);color:#1a1408;font:700 22px/1 var(--serif);box-shadow:0 6px 24px rgba(216,181,109,.28),inset 0 1px 0 rgba(255,255,255,.45)}
+.mark{flex:none;width:54px;height:54px;border-radius:14px;object-fit:cover;border:1px solid rgba(216,181,109,.45);box-shadow:0 6px 24px rgba(216,181,109,.22)}
 header .note{color:var(--mut);margin-top:6px;letter-spacing:.01em}
 .px{display:flex;gap:10px 16px;align-items:baseline;flex-wrap:wrap}
 .price{font:300 clamp(26px,3.4vw,38px)/1 "Inter Tight",Inter,sans-serif;letter-spacing:-.01em}
@@ -158,13 +163,13 @@ nav.tabs .on .cnt{background:var(--gold);color:#1a1408}
 .toast{background:var(--pn2);border:1px solid var(--gold3);border-radius:14px;padding:12px 14px;box-shadow:0 14px 40px rgba(0,0,0,.6);font-size:14px}
 .toast b{display:block;color:var(--gold2)}
 ::-webkit-scrollbar{width:10px;height:10px}::-webkit-scrollbar-thumb{background:var(--ln2);border-radius:10px;border:2px solid var(--bg)}::-webkit-scrollbar-track{background:transparent}
-@media(max-width:600px){nav.tabs{gap:0 18px}#ai{right:0;bottom:0;width:100vw;height:100dvh;border-radius:0}.mark{width:40px;height:40px;font-size:19px}}
+@media(max-width:600px){nav.tabs{gap:0 18px}#ai{right:0;bottom:0;width:100vw;height:100dvh;border-radius:0}.mark{width:44px;height:44px}}
 </style>
 </head>
 <body>
 <header>
   <div class="brand">
-    <span class="mark" aria-hidden="true">M</span>
+    <img class="mark" src="icons/icon-128.png" alt="" width="54" height="54">
     <div>
     <h1>MAT TRADING</h1>
     <div class="note">Grafik, indikatör ve kendi stratejini kur, geçmişte test et.</div>
@@ -775,8 +780,8 @@ function beep(){try{actx=actx||new AudioContext();const o=actx.createOscillator(
 function toast(title,body){const d=document.createElement('div');d.className='toast';d.innerHTML=`<b>${esc(title)}</b>${esc(body)}`;$('toasts').appendChild(d);setTimeout(()=>d.remove(),9000);while($('toasts').children.length>4)$('toasts').firstChild.remove()}
 async function notify(title,body,tag,url){LOG.unshift({t:Date.now(),title,body,url:url||''});LOG=LOG.slice(0,100);LSset('am.log',LOG);if(view==='vAlr')renderLog();
   toast(title,body);if(CFG.sound)beep();
-  if(canNote()&&Notification.permission==='granted'){try{if(swReg)await swReg.showNotification(title,{body,tag,data:{url:url||location.href}});
-    else{const n=new Notification(title,{body,tag});n.onclick=()=>{window.focus();if(url)window.open(url,'_blank','noopener')}}}catch(e){}}}
+  if(canNote()&&Notification.permission==='granted'){try{if(swReg)await swReg.showNotification(title,{body,tag,icon:'icons/icon-192.png',badge:'icons/icon-48.png',data:{url:url||location.href}});
+    else{const n=new Notification(title,{body,tag,icon:'icons/icon-192.png'});n.onclick=()=>{window.focus();if(url)window.open(url,'_blank','noopener')}}}catch(e){}}}
 function renderLog(){$('logList').innerHTML=LOG.slice(0,40).map(l=>`<div class="nw"><b>${esc(l.title)}</b><span>${l.url&&/^https?:/.test(l.url)?`<a href="${esc(l.url)}" target="_blank" rel="noopener noreferrer">${esc(l.body)}</a>`:esc(l.body)}</span><span class="note">${new Date(l.t).toLocaleString('tr-TR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}</span></div>`).join('')||'<div class="note">Henüz bildirim yok.</div>'}
 $('logX').onclick=()=>{LOG=[];LSset('am.log',LOG);renderLog()};
 $('tNote').onclick=()=>notify('Deneme bildirimi','Bildirimler çalışıyor. Alarmların ve haberlerin buraya düşecek.','test');
