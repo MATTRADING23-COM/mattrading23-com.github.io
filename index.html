@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Algoritma Masası</title>
+<meta name="claude:search" content="Algoritma Masası is a technical analysis web app with candlestick charts for crypto, BIST, US stocks and forex across 15m to yearly timeframes. Users toggle indicators such as EMA, SMA, Bollinger, Supertrend, RSI, MACD and Stochastic, then build their own buy and sell rules and backtest them, and can chat with an AI strategy assistant that explains indicators and builds strategies for them. It has a dark trading terminal look, similar to TradingView-style charting tools.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#1a0f1f;--pn:#22152a;--pn2:#2c1d35;--ln:#3a2944;--ink:#f6f0f8;--mut:#b3a3bd;--rose:#ff8fa3;--dusk:#8f7aa8;--up:#3ddc97;--dn:#ff5c7a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Inter Tight",Inter,sans-serif;margin:0}
+h1{font-weight:300;font-size:clamp(26px,4vw,40px);line-height:1.05}
+h2{font-weight:500;font-size:18px}
+h3{font-weight:500;font-size:15px;color:var(--mut)}
+button,select,input{font:inherit;color:var(--ink);background:var(--pn2);border:1px solid var(--ln);border-radius:8px;min-height:40px;padding:6px 10px}
+input{font-size:16px}
+button{cursor:pointer}
+button:hover{border-color:var(--dusk)}
+:focus-visible{outline:2px solid var(--rose);outline-offset:2px}
+.on{background:var(--rose);color:#1a0f1f;border-color:var(--rose);font-weight:600}
+header{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:flex-end;justify-content:space-between;padding:18px clamp(12px,2vw,24px) 10px}
+.px{display:flex;gap:14px;align-items:baseline;flex-wrap:wrap}
+.price{font:500 clamp(24px,3.4vw,36px)/1 "Inter Tight",sans-serif}
+.chg{font-weight:600}
+.badge{font-size:13px;padding:3px 9px;border-radius:99px;border:1px solid var(--ln);color:var(--mut)}
+.badge.live{color:var(--up);border-color:var(--up)}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:0 clamp(12px,2vw,24px) 10px}
+.tfs{display:flex;flex-wrap:wrap;gap:4px}
+.tfs button{min-width:48px}
+main{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:0;border-top:1px solid var(--ln)}
+@media(max-width:1000px){main{grid-template-columns:minmax(0,1fr)}}
+.charts{border-right:1px solid var(--ln)}
+#main{height:min(62vh,560px)}
+.sub{height:150px;border-top:1px solid var(--ln);position:relative}
+.lbl{position:absolute;left:10px;top:6px;z-index:3;font-size:13px;color:var(--mut);pointer-events:none}
+#leg{position:absolute;left:10px;top:8px;z-index:3;font-size:13px;color:var(--mut);pointer-events:none;display:flex;flex-wrap:wrap;gap:4px 12px;max-width:80%}
+#leg b{font-weight:600}
+.wrap{position:relative}
+aside{padding:14px clamp(12px,2vw,18px);display:grid;gap:16px;align-content:start}
+section{display:grid;gap:10px}
+.ind{display:grid;gap:6px}
+.ir{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.ir label{display:flex;align-items:center;gap:8px;min-height:36px;flex:1 1 140px;cursor:pointer}
+.ir input[type=text],.ir input[type=number]{width:96px;min-height:36px;padding:4px 8px}
+input[type=checkbox]{width:20px;height:20px;min-height:0;accent-color:var(--rose)}
+.sw{display:inline-block;width:14px;height:3px;border-radius:2px}
+.box{background:var(--pn);border:1px solid var(--ln);border-radius:12px;padding:12px;display:grid;gap:10px}
+.cond{display:grid;grid-template-columns:minmax(0,1fr) 40px;gap:6px;align-items:center;padding-bottom:8px;border-bottom:1px dashed var(--ln)}
+.cond>*{grid-column:1}
+.cond .x{grid-row:1;grid-column:2;min-height:36px;padding:0}
+.opd{display:flex;gap:4px}
+.opd select{flex:1}
+.opd input{width:64px;padding:4px 6px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.row label{display:flex;gap:6px;align-items:center;font-size:14px;color:var(--mut)}
+.row input[type=number]{width:76px}
+.go{background:var(--rose);color:#1a0f1f;border-color:var(--rose);font-weight:600;flex:1}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
+#res{padding:16px clamp(12px,2vw,20px);border-top:1px solid var(--ln)}
+#eq{height:180px}
+.st{background:var(--pn);border:1px solid var(--ln);border-radius:10px;padding:8px 10px}
+.st small{display:block;color:var(--mut);font-size:13px}
+.st b{font:500 22px/1.2 "Inter Tight",sans-serif}
+.pos{color:var(--up)}.neg{color:var(--dn)}
+#eq{height:140px;border:1px solid var(--ln);border-radius:10px;overflow:hidden}
+.scroll{overflow-x:auto;max-height:260px;overflow-y:auto}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:5px 6px;text-align:right;border-bottom:1px solid var(--ln);white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+th{color:var(--mut);font-weight:500;position:sticky;top:0;background:var(--bg)}
+.note{font-size:13px;color:var(--mut)}
+.now{font:500 17px/1.3 "Inter Tight",sans-serif;padding:10px 12px;border-radius:10px;border:1px solid var(--ln)}
+footer{padding:18px clamp(12px,2vw,24px);border-top:1px solid var(--ln);color:var(--mut);font-size:13px}
+#load{padding:40px;color:var(--mut)}
+#aiBtn{position:fixed;right:18px;bottom:18px;z-index:20;background:var(--rose);color:#1a0f1f;border:0;border-radius:99px;padding:12px 20px;font-weight:600;box-shadow:0 8px 30px rgba(0,0,0,.45)}
+#ai{position:fixed;right:18px;bottom:18px;z-index:21;width:min(420px,calc(100vw - 24px));height:min(640px,calc(100vh - 36px));background:var(--pn);border:1px solid var(--ln);border-radius:16px;display:flex;flex-direction:column;box-shadow:0 18px 60px rgba(0,0,0,.6)}
+#ai[hidden]{display:none}
+#ai header{padding:12px 14px;border-bottom:1px solid var(--ln);align-items:center}
+#ai header h2{font-size:17px}
+#msgs{flex:1;overflow-y:auto;padding:12px 14px;display:flex;flex-direction:column;gap:10px}
+.m{padding:9px 12px;border-radius:12px;max-width:92%;white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px}
+.m.u{align-self:flex-end;background:var(--rose);color:#1a0f1f}
+.m.a{align-self:flex-start;background:var(--pn2)}
+.m.t{align-self:flex-start;font-size:13px;color:var(--mut);background:none;padding:0 4px}
+.sugg{display:flex;flex-wrap:wrap;gap:6px}
+.sugg button{font-size:13px;min-height:34px;border-radius:99px}
+#aiF{display:flex;gap:8px;padding:10px;border-top:1px solid var(--ln)}
+#aiIn{flex:1;resize:none;height:44px;font:16px/1.4 Inter,sans-serif;color:var(--ink);background:var(--pn2);border:1px solid var(--ln);border-radius:10px;padding:10px}
+@media(max-width:600px){#ai{right:0;bottom:0;width:100vw;height:100dvh;border-radius:0}}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>Algoritma Masası</h1>
+    <div class="note">Grafik, indikatör ve kendi stratejini kur, geçmişte test et.</div>
+  </div>
+  <div class="px">
+    <span id="sym" class="price">BTCUSDT</span>
+    <span id="last" class="price">…</span>
+    <span id="chg" class="chg"></span>
+    <span id="src" class="badge">yükleniyor</span>
+  </div>
+</header>
+<div class="bar">
+  <select id="symSel" aria-label="Sembol"></select>
+  <input id="symIn" type="text" placeholder="Başka kripto: ör. LINKUSDT" aria-label="Özel sembol" style="width:220px">
+  <div class="tfs" id="tfs" role="group" aria-label="Zaman dilimi"></div>
+</div>
+<main>
+  <div class="charts">
+    <div class="wrap"><div id="leg"></div><div id="main"><div id="load">Grafik yükleniyor…</div></div></div>
+    <div class="sub" id="pRSI"><span class="lbl">RSI</span></div>
+    <div class="sub" id="pMACD"><span class="lbl">MACD</span></div>
+    <div class="sub" id="pSTO"><span class="lbl">Stokastik</span></div>
+    <section id="res" hidden>
+      <h2>Backtest sonucu</h2>
+      <div id="now" class="now"></div>
+      <div class="stats" id="stats"></div>
+      <div id="eq"></div>
+      <div class="scroll"><table><thead><tr><th>Giriş</th><th>Çıkış</th><th>Fiyat</th><th>Getiri</th></tr></thead><tbody id="trades"></tbody></table></div>
+    </section>
+  </div>
+  <aside>
+    <section>
+      <h2>İndikatörler</h2>
+      <div class="ind">
+        <div class="ir"><label><input type="checkbox" id="iEMA" checked><span class="sw" style="background:#ffd166"></span>EMA</label><input type="text" id="pEMA" value="9,21,50" aria-label="EMA periyotları"></div>
+        <div class="ir"><label><input type="checkbox" id="iSMA"><span class="sw" style="background:#7cc6fe"></span>SMA</label><input type="text" id="pSMA" value="200" aria-label="SMA periyotları"></div>
+        <div class="ir"><label><input type="checkbox" id="iBB"><span class="sw" style="background:#8f7aa8"></span>Bollinger</label><input type="text" id="pBB" value="20,2" aria-label="Bollinger periyot, sapma"></div>
+        <div class="ir"><label><input type="checkbox" id="iST" checked><span class="sw" style="background:#3ddc97"></span>Supertrend</label><input type="text" id="pST" value="10,3" aria-label="Supertrend ATR periyodu, çarpan"></div>
+        <div class="ir"><label><input type="checkbox" id="iVOL" checked><span class="sw" style="background:#5b4a66"></span>Hacim</label></div>
+        <div class="ir"><label><input type="checkbox" id="iRSI" checked><span class="sw" style="background:#ff8fa3"></span>RSI</label><input type="text" id="pRSIp" value="14" aria-label="RSI periyodu"></div>
+        <div class="ir"><label><input type="checkbox" id="iMACD" checked><span class="sw" style="background:#7cc6fe"></span>MACD</label><input type="text" id="pMACDp" value="12,26,9" aria-label="MACD hızlı, yavaş, sinyal"></div>
+        <div class="ir"><label><input type="checkbox" id="iSTO"><span class="sw" style="background:#ffd166"></span>Stokastik</label><input type="text" id="pSTOp" value="14,3,3" aria-label="Stokastik K, yumuşatma, D"></div>
+      </div>
+    </section>
+    <section>
+      <div class="row" style="justify-content:space-between"><h2>Strateji</h2>
+        <select id="preset" aria-label="Hazır strateji"></select></div>
+      <div class="box"><h3>AL koşulları</h3>
+        <div class="row"><label>Bağlaç <select id="eLog"><option value="and">HEPSİ (VE)</option><option value="or">HERHANGİ (VEYA)</option></select></label></div>
+        <div id="eConds"></div><button id="eAdd">+ Koşul ekle</button></div>
+      <div class="box"><h3>SAT koşulları</h3>
+        <div class="row"><label>Bağlaç <select id="xLog"><option value="or">HERHANGİ (VEYA)</option><option value="and">HEPSİ (VE)</option></select></label></div>
+        <div id="xConds"></div><button id="xAdd">+ Koşul ekle</button></div>
+      <div class="row">
+        <label>Zarar kes % <input type="number" id="sl" min="0" step="0.5" value="0"></label>
+        <label>Kâr al % <input type="number" id="tp" min="0" step="0.5" value="0"></label>
+        <label>Komisyon % <input type="number" id="fee" min="0" step="0.01" value="0.1"></label>
+      </div>
+      <div class="row">
+        <input type="text" id="sName" placeholder="Strateji adı" style="flex:1" aria-label="Strateji adı">
+        <button id="save">Kaydet</button>
+      </div>
+      <div class="row"><button class="go" id="run">Backtest çalıştır</button><button id="copy">JSON kopyala</button></div>
+      <div class="note">0 değeri zarar kes / kâr al kullanılmaz demek. İşlem sinyal mumunun kapanışında açılır.</div>
+    </section>
+  </aside>
+</main>
+<button id="aiBtn" hidden>Yapay zeka asistanı</button>
+<div id="ai" hidden role="dialog" aria-label="Yapay zeka asistanı">
+  <header><div><h2>Strateji asistanı</h2><div class="note">Sor, açıklasın; iste, stratejini kursun ve test etsin.</div></div><button id="aiX" aria-label="Kapat">×</button></header>
+  <div id="msgs"><div class="m a">Merhaba! Grafikteki sembolü ve indikatörleri görebiliyorum. Bana bir soru sorabilir ya da istediğin stratejiyi anlatabilirsin, ben kurup backtest ederim.</div>
+    <div class="sugg" id="sugg"></div></div>
+  <form id="aiF"><textarea id="aiIn" placeholder="Sorunu ya da stratejini yaz…" aria-label="Mesaj"></textarea><button class="go" style="flex:none" id="aiSend">Gönder</button></form>
+</div>
+<footer>Kripto verisi Binance herkese açık API'sinden canlı gelir. BIST, ABD hisseleri ve forex şimdilik örnek veridir. Canlı veri engellendiğinde (ör. önizleme penceresi) tüm semboller örnek veriyle gösterilir. Yatırım tavsiyesi değildir.</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/lightweight-charts@4.2.0/dist/lightweight-charts.standalone.production.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const MARKETS=[
+ ['Kripto',[['BTCUSDT',95000],['ETHUSDT',3500],['BNBUSDT',650],['SOLUSDT',200],['XRPUSDT',2.3],['DOGEUSDT',0.35],['AVAXUSDT',40],['ADAUSDT',0.9]],true],
+ ['BIST (örnek veri)',[['XU100',10500],['THYAO',300],['ASELS',150],['GARAN',130],['BIMAS',520],['KCHOL',180],['TUPRS',160],['EREGL',28]],false],
+ ['ABD hisseleri (örnek veri)',[['AAPL',240],['MSFT',450],['NVDA',150],['TSLA',400],['AMZN',220],['SPY',600]],false],
+ ['Forex ve emtia (örnek veri)',[['EURUSD',1.08],['GBPUSD',1.27],['USDTRY',36],['XAUUSD',2650]],false]];
+const TF=[['15m','15dk',900],['30m','30dk',1800],['1h','1s',3600],['4h','4s',14400],['1d','Gün',86400],['1w','Hafta',604800],['1M','Ay',2592000],['1Y','Yıl',31536000]];
+const INFO={};MARKETS.forEach(([g,l,live])=>l.forEach(([s,p])=>INFO[s]={p,live}));
+
+let st={sym:'BTCUSDT',tf:'1d'};
+try{Object.assign(st,JSON.parse(localStorage.getItem('am.v1')||'{}'))}catch(e){}
+const saveSt=()=>{try{localStorage.setItem('am.v1',JSON.stringify(st))}catch(e){}};
+
+/* ---------- veri ---------- */
+const tzOff=-new Date().getTimezoneOffset()*60;
+function rng(seed){let a=seed>>>0;return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function hash(s){let h=2166136261;for(const c of s)h=Math.imul(h^c.charCodeAt(0),16777619);return h>>>0}
+function demo(sym,tf){
+  const base=(INFO[sym]||{p:100}).p,t=TF.find(x=>x[0]===tf),yr=tf==='1Y';
+  const step=yr?2592000:t[2],n=yr?240:tf==='1M'?120:tf==='1w'?400:800;
+  const r=rng(hash(sym+tf)),g=()=>{let u=0;for(let i=0;i<6;i++)u+=r();return u-3};
+  const vol=0.03*Math.sqrt(step/86400)*(INFO[sym]&&!INFO[sym].live?0.6:1);
+  let p=1,drift=0,out=[];const now=Math.floor(Date.now()/1000/step)*step;
+  for(let i=0;i<n;i++){
+    if(i%40===0)drift=(r()-0.48)*vol*0.35;
+    const o=p,c=o*Math.exp(drift+g()*vol*0.55),h=Math.max(o,c)*Math.exp(Math.abs(g())*vol*0.3),l=Math.min(o,c)*Math.exp(-Math.abs(g())*vol*0.3);
+    out.push({t:now-(n-1-i)*step,o,h,l,c,v:(0.5+r())*1000*(1+Math.abs(c/o-1)*40)});p=c}
+  const k=base/p;out.forEach(b=>{b.o*=k;b.h*=k;b.l*=k;b.c*=k});
+  return yr?toYear(out):out}
+function toYear(m){const y={};for(const b of m){const k=new Date(b.t*1000).getUTCFullYear();const a=y[k];if(!a)y[k]={t:Date.UTC(k,0,1)/1000,o:b.o,h:b.h,l:b.l,c:b.c,v:b.v};else{a.h=Math.max(a.h,b.h);a.l=Math.min(a.l,b.l);a.c=b.c;a.v+=b.v}}return Object.values(y).sort((a,b)=>a.t-b.t)}
+/* api.binance.com bazı bölgelerde engelli (ör. ABD, HTTP 451); resmi yalnız-piyasa-verisi ucu yedek */
+const HOSTS=['https://api.binance.com','https://data-api.binance.vision'];
+async function live(sym,tf){
+  const iv=tf==='1Y'?'1M':tf;
+  const q=`/api/v3/klines?symbol=${encodeURIComponent(sym)}&interval=${iv}&limit=1000`;
+  let r;
+  for(const h of HOSTS){try{r=await fetch(h+q);if(r.ok||r.status===400){HOSTS.splice(0,HOSTS.length,h,...HOSTS.filter(x=>x!==h));break}}catch(e){r=null}}
+  if(!r)throw new Error('ağ hatası');
+  if(!r.ok)throw Object.assign(new Error('HTTP '+r.status),{bad:r.status===400});
+  const j=await r.json();
+  const out=j.map(k=>({t:Math.floor(k[0]/1000),o:+k[1],h:+k[2],l:+k[3],c:+k[4],v:+k[5]}));
+  return tf==='1Y'?toYear(out):out}
+let liveOK=true;
+async function getData(sym,tf){
+  const isLive=!INFO[sym]||INFO[sym].live;
+  if(isLive&&liveOK){try{return{d:await live(sym,tf),live:true}}catch(e){if(!e.bad)liveOK=false}}
+  return{d:demo(sym,tf),live:false}}
+
+/* ---------- indikatörler ---------- */
+const N=null;
+function sma(s,n){const o=Array(s.length).fill(N);let sum=0,c=0;for(let i=0;i<s.length;i++){const v=s[i];if(v==null){sum=0;c=0;continue}sum+=v;c++;if(c>n){sum-=s[i-n];c=n}if(c===n)o[i]=sum/n}return o}
+function ema(s,n){const o=Array(s.length).fill(N),k=2/(n+1);let p=N,c=0,sum=0;for(let i=0;i<s.length;i++){const v=s[i];if(v==null)continue;if(p==null){sum+=v;c++;if(c===n){p=sum/n;o[i]=p}}else{p=v*k+p*(1-k);o[i]=p}}return o}
+function rma(s,n){const o=Array(s.length).fill(N);let p=N,c=0,sum=0;for(let i=0;i<s.length;i++){const v=s[i];if(v==null)continue;if(p==null){sum+=v;c++;if(c===n){p=sum/n;o[i]=p}}else{p=(p*(n-1)+v)/n;o[i]=p}}return o}
+function rsi(c,n){const u=[N],d=[N];for(let i=1;i<c.length;i++){const x=c[i]-c[i-1];u.push(Math.max(x,0));d.push(Math.max(-x,0))}const au=rma(u,n),ad=rma(d,n);return au.map((a,i)=>a==null?N:ad[i]===0?100:100-100/(1+a/ad[i]))}
+function atr(D,n){const tr=D.map((b,i)=>i?Math.max(b.h-b.l,Math.abs(b.h-D[i-1].c),Math.abs(b.l-D[i-1].c)):b.h-b.l);return rma(tr,n)}
+function macd(c,f,s,g){const a=ema(c,f),b=ema(c,s),m=a.map((x,i)=>x==null||b[i]==null?N:x-b[i]),sg=ema(m,g);return{m,s:sg,h:m.map((x,i)=>x==null||sg[i]==null?N:x-sg[i])}}
+function boll(c,n,k){const m=sma(c,n),u=[],l=[];for(let i=0;i<c.length;i++){if(m[i]==null){u.push(N);l.push(N);continue}let v=0;for(let j=i-n+1;j<=i;j++)v+=(c[j]-m[i])**2;const sd=Math.sqrt(v/n);u.push(m[i]+k*sd);l.push(m[i]-k*sd)}return{m,u,l}}
+function supertrend(D,n,f){const a=atr(D,n),line=Array(D.length).fill(N),dir=Array(D.length).fill(N);let fu=N,fl=N,d=1;
+  for(let i=0;i<D.length;i++){if(a[i]==null)continue;const hl=(D[i].h+D[i].l)/2,bu=hl+f*a[i],bl=hl-f*a[i],pc=i?D[i-1].c:D[i].c;
+    const nu=fu==null||bu<fu||pc>fu?bu:fu,nl=fl==null||bl>fl||pc<fl?bl:fl;
+    if(fu!=null){if(d===1&&D[i].c<nl)d=-1;else if(d===-1&&D[i].c>nu)d=1}
+    fu=nu;fl=nl;line[i]=d===1?fl:fu;dir[i]=d}return{line,dir}}
+function stoch(D,k,sm,dn){const raw=D.map((b,i)=>{if(i<k-1)return N;let hh=-Infinity,ll=Infinity;for(let j=i-k+1;j<=i;j++){hh=Math.max(hh,D[j].h);ll=Math.min(ll,D[j].l)}return hh===ll?50:(b.c-ll)/(hh-ll)*100});const K=sma(raw,sm);return{k:K,d:sma(K,dn)}}
+const nums=(v,def)=>{const a=String(v).split(/[,;\s]+/).map(Number).filter(x=>x>0);return a.length?a:def};
+
+/* ---------- operandlar ---------- */
+const OPS=[['close','Kapanış',0],['open','Açılış',0],['high','Yüksek',0],['low','Düşük',0],['ema','EMA',21],['sma','SMA',50],['rsi','RSI',14],['macd','MACD çizgisi',0],['macds','MACD sinyal',0],['macdh','MACD histogram',0],['st','Supertrend çizgisi',0],['bbu','Bollinger üst',0],['bbm','Bollinger orta',0],['bbl','Bollinger alt',0],['stk','Stokastik %K',0],['std','Stokastik %D',0],['vol','Hacim',0],['vsma','Hacim ortalaması',20],['num','Sayı',50]];
+const CMP=[['>','büyüktür'],['<','küçüktür'],['xa','yukarı keserse'],['xb','aşağı keserse']];
+let D=[],cache={};
+function series(t,p){const key=t+':'+p;if(cache[key])return cache[key];const c=D.map(b=>b.c);let r;
+  const M=nums($('pMACDp').value,[12,26,9]),B=nums($('pBB').value,[20,2]),S=nums($('pST').value,[10,3]),K=nums($('pSTOp').value,[14,3,3]);
+  switch(t){case'close':r=c;break;case'open':r=D.map(b=>b.o);break;case'high':r=D.map(b=>b.h);break;case'low':r=D.map(b=>b.l);break;
+   case'ema':r=ema(c,p||21);break;case'sma':r=sma(c,p||50);break;case'rsi':r=rsi(c,p||14);break;
+   case'macd':r=macd(c,M[0],M[1]||26,M[2]||9).m;break;case'macds':r=macd(c,M[0],M[1]||26,M[2]||9).s;break;case'macdh':r=macd(c,M[0],M[1]||26,M[2]||9).h;break;
+   case'st':r=supertrend(D,S[0],S[1]||3).line;break;
+   case'bbu':r=boll(c,B[0],B[1]||2).u;break;case'bbm':r=boll(c,B[0],B[1]||2).m;break;case'bbl':r=boll(c,B[0],B[1]||2).l;break;
+   case'stk':r=stoch(D,K[0],K[1]||3,K[2]||3).k;break;case'std':r=stoch(D,K[0],K[1]||3,K[2]||3).d;break;
+   case'vol':r=D.map(b=>b.v);break;case'vsma':r=sma(D.map(b=>b.v),p||20);break;case'num':r=D.map(()=>+p);break;default:r=D.map(()=>N)}
+  return cache[key]=r}
+function evalCond(cd,i){const a=series(cd.a,cd.ap),b=series(cd.b,cd.bp);if(a[i]==null||b[i]==null)return false;
+  if(cd.op==='>')return a[i]>b[i];if(cd.op==='<')return a[i]<b[i];
+  if(i<1||a[i-1]==null||b[i-1]==null)return false;
+  if(cd.op==='xa')return a[i-1]<=b[i-1]&&a[i]>b[i];return a[i-1]>=b[i-1]&&a[i]<b[i]}
+function evalGroup(g,i){if(!g.conds.length)return false;return g.logic==='and'?g.conds.every(c=>evalCond(c,i)):g.conds.some(c=>evalCond(c,i))}
+
+/* ---------- stratejiler ---------- */
+const C=(a,ap,op,b,bp)=>({a,ap,op,b,bp});
+const PRESETS=[
+ {name:'EMA 9 / 21 kesişimi',entry:{logic:'and',conds:[C('ema',9,'xa','ema',21)]},exit:{logic:'or',conds:[C('ema',9,'xb','ema',21)]},sl:0,tp:0,fee:0.1},
+ {name:'RSI 30 / 70',entry:{logic:'and',conds:[C('rsi',14,'xa','num',30)]},exit:{logic:'or',conds:[C('rsi',14,'xa','num',70)]},sl:8,tp:0,fee:0.1},
+ {name:'MACD sinyal kesişimi',entry:{logic:'and',conds:[C('macd',0,'xa','macds',0)]},exit:{logic:'or',conds:[C('macd',0,'xb','macds',0)]},sl:0,tp:0,fee:0.1},
+ {name:'Supertrend takibi',entry:{logic:'and',conds:[C('close',0,'xa','st',0)]},exit:{logic:'or',conds:[C('close',0,'xb','st',0)]},sl:0,tp:0,fee:0.1},
+ {name:'Supertrend + RSI + EMA 200 filtresi',entry:{logic:'and',conds:[C('close',0,'>','st',0),C('rsi',14,'xa','num',50),C('close',0,'>','ema',200)]},exit:{logic:'or',conds:[C('close',0,'xb','st',0),C('rsi',14,'>','num',78)]},sl:6,tp:20,fee:0.1},
+ {name:'Bollinger alt bant dönüşü',entry:{logic:'and',conds:[C('close',0,'xa','bbl',0)]},exit:{logic:'or',conds:[C('close',0,'xa','bbm',0)]},sl:5,tp:0,fee:0.1}];
+let saved=[];try{saved=JSON.parse(localStorage.getItem('am.strats')||'[]')}catch(e){}
+let cur=JSON.parse(JSON.stringify(st.strat||PRESETS[4]));
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function fillPresets(){$('preset').innerHTML='<option value="">Hazır / kayıtlı strateji…</option><optgroup label="Hazır">'+PRESETS.map((p,i)=>`<option value="p${i}">${esc(p.name)}</option>`).join('')+'</optgroup>'+(saved.length?'<optgroup label="Kayıtlı">'+saved.map((p,i)=>`<option value="s${i}">${esc(p.name)}</option>`).join('')+'</optgroup>':'')}
+const opdHTML=(k,t,p)=>`<div class="opd"><select data-k="${k}">${OPS.map(o=>`<option value="${o[0]}"${o[0]===t?' selected':''}>${o[1]}</option>`).join('')}</select><input type="number" step="any" data-k="${k}p" value="${esc(p)}" aria-label="Parametre" ${OPS.find(o=>o[0]===t)[2]||t==='num'?'':'hidden'}></div>`;
+function renderConds(){for(const [g,el] of [['entry','eConds'],['exit','xConds']])$(el).innerHTML=cur[g].conds.map((c,i)=>`<div class="cond" data-g="${g}" data-i="${i}">${opdHTML('a',c.a,c.ap)}${opdHTML('b',c.b,c.bp)}<select class="op" data-k="op">${CMP.map(o=>`<option value="${o[0]}"${o[0]===c.op?' selected':''}>${o[1]}</option>`).join('')}</select><button class="x" data-k="del" aria-label="Koşulu sil">×</button></div>`).join('')||'<div class="note">Koşul yok.</div>';
+  // operator ortada görünsün: a, op, b sırası
+  document.querySelectorAll('.cond').forEach(d=>{const ch=d.children;d.insertBefore(ch[2],ch[1])});
+  $('eLog').value=cur.entry.logic;$('xLog').value=cur.exit.logic;$('sl').value=cur.sl;$('tp').value=cur.tp;$('fee').value=cur.fee;$('sName').value=cur.name||''}
+function onCond(e){const d=e.target.closest('.cond');if(!d)return;const c=cur[d.dataset.g].conds[+d.dataset.i],k=e.target.dataset.k;
+  if(k==='del'){cur[d.dataset.g].conds.splice(+d.dataset.i,1);renderConds();return}
+  if(k==='a'||k==='b'){c[k]=e.target.value;const o=OPS.find(x=>x[0]===c[k]);c[k+'p']=o[2];renderConds();return}
+  if(k==='ap'||k==='bp')c[k]=+e.target.value;if(k==='op')c.op=e.target.value}
+['eConds','xConds'].forEach(id=>{$(id).addEventListener('change',onCond);$(id).addEventListener('click',e=>{if(e.target.dataset.k==='del')onCond(e)})});
+$('eAdd').onclick=()=>{cur.entry.conds.push(C('close',0,'>','ema',21));renderConds()};
+$('xAdd').onclick=()=>{cur.exit.conds.push(C('close',0,'<','ema',21));renderConds()};
+$('eLog').onchange=e=>cur.entry.logic=e.target.value;$('xLog').onchange=e=>cur.exit.logic=e.target.value;
+['sl','tp','fee'].forEach(k=>$(k).onchange=e=>cur[k]=Math.max(0,+e.target.value||0));
+$('sName').oninput=e=>cur.name=e.target.value;
+$('preset').onchange=e=>{const v=e.target.value;if(!v)return;cur=JSON.parse(JSON.stringify(v[0]==='p'?PRESETS[+v.slice(1)]:saved[+v.slice(1)]));renderConds();runBT();e.target.value=''};
+$('save').onclick=()=>{const name=(cur.name||'').trim()||'Stratejim '+(saved.length+1);cur.name=name;const i=saved.findIndex(s=>s.name===name);const cp=JSON.parse(JSON.stringify(cur));if(i>=0)saved[i]=cp;else saved.push(cp);try{localStorage.setItem('am.strats',JSON.stringify(saved))}catch(e){}fillPresets();$('save').textContent='Kaydedildi';setTimeout(()=>$('save').textContent='Kaydet',1400)};
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(JSON.stringify(cur,null,2));$('copy').textContent='Kopyalandı'}catch(e){$('copy').textContent='Kopyalanamadı'}setTimeout(()=>$('copy').textContent='JSON kopyala',1400)};
+
+/* ---------- grafikler ---------- */
+const LW=window.LightweightCharts;
+const theme={layout:{background:{type:'solid',color:'#1a0f1f'},textColor:'#b3a3bd',fontFamily:'Inter, sans-serif'},grid:{vertLines:{color:'#2a1c32'},horzLines:{color:'#2a1c32'}},rightPriceScale:{borderColor:'#3a2944',minimumWidth:72},timeScale:{borderColor:'#3a2944',timeVisible:true,secondsVisible:false},crosshair:{mode:0}};
+$('main').innerHTML='';
+const mc=LW.createChart($('main'),{...theme,autoSize:true});
+const candle=mc.addCandlestickSeries({upColor:'#3ddc97',downColor:'#ff5c7a',borderVisible:false,wickUpColor:'#3ddc97',wickDownColor:'#ff5c7a'});
+const volS=mc.addHistogramSeries({priceScaleId:'vol',priceFormat:{type:'volume'},lastValueVisible:false,priceLineVisible:false});
+mc.priceScale('vol').applyOptions({scaleMargins:{top:0.82,bottom:0}});
+const sub=id=>LW.createChart($(id),{...theme,autoSize:true,timeScale:{...theme.timeScale,visible:false}});
+const rc=sub('pRSI'),mcd=sub('pMACD'),sc=sub('pSTO');
+const line=(ch,color,w=1.5,extra={})=>ch.addLineSeries({color,lineWidth:w,priceLineVisible:false,lastValueVisible:false,crosshairMarkerVisible:false,...extra});
+const rsiS=line(rc,'#ff8fa3',1.5,{lastValueVisible:true});
+rsiS.createPriceLine({price:70,color:'#8f7aa8',lineStyle:2,lineWidth:1,axisLabelVisible:false});rsiS.createPriceLine({price:30,color:'#8f7aa8',lineStyle:2,lineWidth:1,axisLabelVisible:false});
+const mH=mcd.addHistogramSeries({priceLineVisible:false,lastValueVisible:false}),mM=line(mcd,'#7cc6fe'),mS=line(mcd,'#ffd166');
+const sK=line(sc,'#ffd166'),sD=line(sc,'#ff8fa3');sK.createPriceLine({price:80,color:'#8f7aa8',lineStyle:2,lineWidth:1,axisLabelVisible:false});sK.createPriceLine({price:20,color:'#8f7aa8',lineStyle:2,lineWidth:1,axisLabelVisible:false});
+let overlays=[];
+const charts=[mc,rc,mcd,sc];let syncing=false;
+charts.forEach(ch=>ch.timeScale().subscribeVisibleLogicalRangeChange(r=>{if(syncing||!r)return;syncing=true;charts.forEach(o=>o!==ch&&o.timeScale().setVisibleLogicalRange(r));syncing=false}));
+const T=i=>D[i].t+(/[mh]$/.test(st.tf)?tzOff:0);
+const toLine=a=>a.map((v,i)=>v==null?{time:T(i)}:{time:T(i),value:v});
+const fmt=v=>v==null?'–':Math.abs(v)>=1000?v.toLocaleString('tr-TR',{maximumFractionDigits:2}):Math.abs(v)>=1?v.toLocaleString('tr-TR',{maximumFractionDigits:3}):v.toLocaleString('tr-TR',{maximumSignificantDigits:4});
+let legItems=[];
+
+function drawInd(){
+  cache={};overlays.forEach(s=>mc.removeSeries(s));overlays=[];legItems=[];
+  const c=D.map(b=>b.c),cols=['#ffd166','#ff9f5a','#c792ea','#7cc6fe'];
+  if($('iEMA').checked)nums($('pEMA').value,[]).slice(0,4).forEach((n,j)=>{const s=line(mc,cols[j%4]);const d=ema(c,n);s.setData(toLine(d));overlays.push(s);legItems.push([`EMA ${n}`,cols[j%4],d])});
+  if($('iSMA').checked)nums($('pSMA').value,[]).slice(0,3).forEach((n,j)=>{const col=['#7cc6fe','#a3e4ff','#5aa9e6'][j];const s=line(mc,col,1.5,{lineStyle:0});const d=sma(c,n);s.setData(toLine(d));overlays.push(s);legItems.push([`SMA ${n}`,col,d])});
+  if($('iBB').checked){const[n,k]=nums($('pBB').value,[20,2]);const b=boll(c,n,k||2);[['u',b.u],['m',b.m],['l',b.l]].forEach(([x,d])=>{const s=line(mc,'#8f7aa8',1,{lineStyle:x==='m'?2:0});s.setData(toLine(d));overlays.push(s)});legItems.push([`BB ${n},${k||2}`,'#8f7aa8',b.m])}
+  if($('iST').checked){const[n,f]=nums($('pST').value,[10,3]);const s=supertrend(D,n,f||3);
+    const up=line(mc,'#3ddc97',2),dn=line(mc,'#ff5c7a',2);
+    up.setData(s.line.map((v,i)=>v!=null&&s.dir[i]===1?{time:T(i),value:v}:{time:T(i)}));dn.setData(s.line.map((v,i)=>v!=null&&s.dir[i]===-1?{time:T(i),value:v}:{time:T(i)}));
+    overlays.push(up,dn);legItems.push([`Supertrend ${n},${f||3}`,'#3ddc97',s.line])}
+  volS.setData($('iVOL').checked?D.map((b,i)=>({time:T(i),value:b.v,color:b.c>=b.o?'rgba(61,220,151,.28)':'rgba(255,92,122,.28)'})):[]);
+  $('pRSI').hidden=!$('iRSI').checked;$('pMACD').hidden=!$('iMACD').checked;$('pSTO').hidden=!$('iSTO').checked;
+  const rp=nums($('pRSIp').value,[14])[0];rsiS.setData(toLine(rsi(c,rp)));$('pRSI').firstElementChild.textContent='RSI '+rp;
+  const[f,s2,g]=nums($('pMACDp').value,[12,26,9]);const m=macd(c,f,s2||26,g||9);
+  mM.setData(toLine(m.m));mS.setData(toLine(m.s));mH.setData(m.h.map((v,i)=>v==null?{time:T(i)}:{time:T(i),value:v,color:v>=0?'rgba(61,220,151,.6)':'rgba(255,92,122,.6)'}));
+  $('pMACD').firstElementChild.textContent=`MACD ${f},${s2||26},${g||9}`;
+  const[k,sm,dd]=nums($('pSTOp').value,[14,3,3]);const so=stoch(D,k,sm||3,dd||3);sK.setData(toLine(so.k));sD.setData(toLine(so.d));
+  $('pSTO').firstElementChild.textContent=`Stokastik ${k},${sm||3},${dd||3}`;
+  legend(D.length-1)}
+function legend(i){if(i==null||i<0||!D[i])return;const b=D[i];
+  $('leg').innerHTML=`<span>A <b>${fmt(b.o)}</b> Y <b>${fmt(b.h)}</b> D <b>${fmt(b.l)}</b> K <b class="${b.c>=b.o?'pos':'neg'}">${fmt(b.c)}</b></span>`+legItems.map(([n,col,d])=>`<span style="color:${col}">${esc(n)} ${fmt(d[i])}</span>`).join('')}
+mc.subscribeCrosshairMove(p=>{if(!p||p.logical==null){legend(D.length-1);return}legend(Math.max(0,Math.min(D.length-1,Math.round(p.logical))))});
+
+/* ---------- backtest ---------- */
+let eqChart=null,eqS=null,bhS=null;
+function runBT(){
+  if(!D.length)return;cache={};
+  const sl=cur.sl/100,tp=cur.tp/100,fee=cur.fee/100;let pos=null,eq=1,peak=1,mdd=0;const trades=[],curve=[],marks=[];
+  for(let i=1;i<D.length;i++){const b=D[i];
+    if(pos){let px=null,why='';
+      if(sl>0&&b.l<=pos.p*(1-sl)){px=Math.min(b.o,pos.p*(1-sl));why='zarar kes'}
+      else if(tp>0&&b.h>=pos.p*(1+tp)){px=Math.max(b.o,pos.p*(1+tp));why='kâr al'}
+      else if(evalGroup(cur.exit,i)){px=b.c;why='sinyal'}
+      if(px!=null){const r=(px*(1-fee))/(pos.p*(1+fee))-1;eq=pos.e*(1+r);trades.push({i0:pos.i,i1:i,p0:pos.p,p1:px,r,why});marks.push({time:T(i),position:'aboveBar',color:'#ff8fa3',shape:'arrowDown',text:'SAT'});pos=null}}
+    else if(evalGroup(cur.entry,i)){pos={i,p:b.c,e:eq};marks.push({time:T(i),position:'belowBar',color:'#3ddc97',shape:'arrowUp',text:'AL'})}
+    const m=pos?pos.e*(b.c*(1-fee))/(pos.p*(1+fee)):eq;peak=Math.max(peak,m);mdd=Math.max(mdd,1-m/peak);curve.push({time:T(i),value:(m-1)*100})}
+  candle.setMarkers(marks);
+  const last=D.length-1,openR=pos?(D[last].c*(1-fee))/(pos.p*(1+fee))-1:0,fin=pos?pos.e*(1+openR):eq;
+  const wins=trades.filter(t=>t.r>0),gp=wins.reduce((s,t)=>s+t.r,0),gl=-trades.filter(t=>t.r<=0).reduce((s,t)=>s+t.r,0);
+  const firstI=D.findIndex((b,i)=>i>0),bh=D[last].c/D[firstI].c-1;
+  const pc=v=>`<b class="${v>=0?'pos':'neg'}">${v>=0?'+':''}${(v*100).toLocaleString('tr-TR',{maximumFractionDigits:1})}%</b>`;
+  $('stats').innerHTML=[['Strateji getirisi',pc(fin-1)],['Al ve tut',pc(bh)],['İşlem sayısı',`<b>${trades.length+(pos?1:0)}</b>`],['Kazanma oranı',`<b>${trades.length?Math.round(wins.length/trades.length*100):0}%</b>`],['En büyük düşüş',`<b class="neg">-${(mdd*100).toFixed(1)}%</b>`],['Kâr faktörü',`<b>${gl?(gp/gl).toFixed(2):gp?'∞':'–'}</b>`]].map(([l,v])=>`<div class="st"><small>${l}</small>${v}</div>`).join('');
+  const nowE=evalGroup(cur.entry,last),nowX=evalGroup(cur.exit,last);
+  $('now').innerHTML=pos?`Şu an pozisyonda: ${esc(fmt(pos.p))} girişten ${pc(openR)}${nowX?' · SAT sinyali':''}`:nowE?'<span class="pos">Son mumda AL sinyali</span>':'Şu an sinyal yok, beklemede';
+  const dt=i=>new Date((D[i].t)*1000).toLocaleString('tr-TR',st.tf.match(/[mh]$/)?{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}:{day:'2-digit',month:'2-digit',year:'2-digit'});
+  const rows=trades.map(t=>`<tr><td>${dt(t.i0)}</td><td>${dt(t.i1)} <span class="note">${t.why}</span></td><td>${fmt(t.p0)} → ${fmt(t.p1)}</td><td>${pc(t.r)}</td></tr>`);
+  if(pos)rows.push(`<tr><td>${dt(pos.i)}</td><td><span class="note">açık</span></td><td>${fmt(pos.p)} → ${fmt(D[last].c)}</td><td>${pc(openR)}</td></tr>`);
+  $('trades').innerHTML=rows.reverse().join('')||'<tr><td colspan="4">Bu ayarlarla işlem oluşmadı.</td></tr>';
+  $('res').hidden=false;
+  if(!eqChart){eqChart=LW.createChart($('eq'),{...theme,autoSize:true,timeScale:{...theme.timeScale,visible:false},rightPriceScale:{borderColor:'#3a2944'},handleScroll:false,handleScale:false});
+    eqS=eqChart.addAreaSeries({lineColor:'#ff8fa3',topColor:'rgba(255,143,163,.35)',bottomColor:'rgba(255,143,163,0)',lineWidth:2,priceFormat:{type:'custom',formatter:v=>v.toFixed(0)+'%'}});
+    bhS=line(eqChart,'#8f7aa8',1,{lineStyle:2})}
+  eqS.setData(curve);bhS.setData(D.slice(1).map((b,j)=>({time:T(j+1),value:(b.c/D[firstI].c-1)*100})));eqChart.timeScale().fitContent();
+  lastStats={strategyReturnPct:+((fin-1)*100).toFixed(2),buyHoldPct:+(bh*100).toFixed(2),trades:trades.length+(pos?1:0),winRatePct:trades.length?Math.round(wins.length/trades.length*100):0,maxDrawdownPct:+(mdd*100).toFixed(2),profitFactor:gl?+(gp/gl).toFixed(2):null,openPosition:!!pos,entrySignalNow:nowE,exitSignalNow:nowX,bars:D.length,lastTrades:trades.slice(-5).map(t=>({entry:dt(t.i0),exit:dt(t.i1),returnPct:+(t.r*100).toFixed(2),reason:t.why}))};
+  st.strat=cur;saveSt();return lastStats}
+let lastStats=null;
+$('run').onclick=runBT;
+
+/* ---------- akış ---------- */
+$('symSel').innerHTML=MARKETS.map(([g,l])=>`<optgroup label="${esc(g)}">${l.map(([s])=>`<option>${s}</option>`).join('')}</optgroup>`).join('')+(INFO[st.sym]?'':`<option>${esc(st.sym)}</option>`);
+$('symSel').value=st.sym;
+$('tfs').innerHTML=TF.map(([k,l])=>`<button data-tf="${k}">${l}</button>`).join('');
+const markTF=()=>document.querySelectorAll('#tfs button').forEach(b=>b.classList.toggle('on',b.dataset.tf===st.tf));
+$('tfs').onclick=e=>{const tf=e.target.dataset.tf;if(!tf)return;st.tf=tf;markTF();load()};
+$('symSel').onchange=e=>{st.sym=e.target.value;load()};
+$('symIn').onkeydown=e=>{if(e.key!=='Enter')return;const s=e.target.value.trim().toUpperCase().replace(/[^A-Z0-9]/g,'');if(!s)return;if(!INFO[s]&&![...$('symSel').options].some(o=>o.value===s))$('symSel').insertAdjacentHTML('beforeend',`<option>${s}</option>`);$('symSel').value=s;st.sym=s;e.target.value='';load()};
+document.querySelectorAll('aside .ind input').forEach(el=>el.addEventListener('change',()=>{drawInd();if(!$('res').hidden)runBT()}));
+let timer=null,seq=0;
+async function load(){const my=++seq;saveSt();$('sym').textContent=st.sym;$('src').textContent='yükleniyor';$('src').className='badge';
+  const{d,live:isLive}=await getData(st.sym,st.tf);if(my!==seq)return;D=d;
+  candle.setData(D.map((b,i)=>({time:T(i),open:b.o,high:b.h,low:b.l,close:b.c})));
+  drawInd();runBT();
+  const n=D.length,show=Math.min(n,st.tf==='1Y'||st.tf==='1M'?n:180);mc.timeScale().setVisibleLogicalRange({from:n-show,to:n+2});
+  head(isLive);clearInterval(timer);if(isLive)timer=setInterval(refresh,30000)}
+function head(isLive){const n=D.length,b=D[n-1],p=D[n-2]||b,ch=b.c/p.c-1;$('last').textContent=fmt(b.c);
+  $('chg').textContent=`${ch>=0?'+':''}${(ch*100).toFixed(2)}%`;$('chg').className='chg '+(ch>=0?'pos':'neg');
+  $('src').textContent=isLive?'canlı · Binance':'örnek veri';$('src').className='badge'+(isLive?' live':'')}
+async function refresh(){try{const d=await live(st.sym,st.tf);const lastT=D[D.length-1].t;D=d;if(d[d.length-1].t!==lastT){load();return}
+  const i=D.length-1,b=D[i];candle.update({time:T(i),open:b.o,high:b.h,low:b.l,close:b.c});head(true)}catch(e){}}
+markTF();fillPresets();renderConds();load();
+
+/* ---------- yapay zeka asistanı ---------- */
+const SUGG=['Şu anki grafiği yorumla','Supertrend ve RSI ile bir strateji kur','Bu stratejiyi daha iyi hale getir','MACD nedir, nasıl kullanılır?','ETH 4 saatlikte EMA kesişimini test et'];
+$('sugg').innerHTML=SUGG.map(t=>`<button type="button">${esc(t)}</button>`).join('');
+let sample=null,hist=[],busy=false,ctrl=null;
+const opIds=OPS.map(o=>o[0]),cmpIds=CMP.map(o=>o[0]);
+function snapshot(){if(!D.length)return{};cache={};const i=D.length-1,v=(t,p)=>{const x=series(t,p)[i];return x==null?null:+x.toPrecision(6)};
+  const S=nums($('pST').value,[10,3]),sd=supertrend(D,S[0],S[1]||3).dir[i];
+  return{symbol:st.sym,timeframe:st.tf,dataSource:$('src').textContent,bars:D.length,
+   last:{close:v('close'),change1barPct:+((D[i].c/D[i-1].c-1)*100).toFixed(2),ema9:v('ema',9),ema21:v('ema',21),ema50:v('ema',50),ema200:v('ema',200),sma200:v('sma',200),rsi14:v('rsi',14),macd:v('macd'),macdSignal:v('macds'),macdHist:v('macdh'),supertrend:v('st'),supertrendDirection:sd===1?'yukarı':'aşağı',bbUpper:v('bbu'),bbMid:v('bbm'),bbLower:v('bbl'),stochK:v('stk'),stochD:v('std')},
+   recentCloses:D.slice(-30).map(b=>+b.c.toPrecision(6)),strategy:cur,backtest:lastStats}}
+function cleanCond(c){if(!c||!opIds.includes(c.a)||!opIds.includes(c.b)||!cmpIds.includes(c.op))throw new Error('Geçersiz koşul: '+JSON.stringify(c));return{a:c.a,ap:+c.ap||OPS.find(o=>o[0]===c.a)[2],op:c.op,b:c.b,bp:c.b==='num'?+c.bp:(+c.bp||OPS.find(o=>o[0]===c.b)[2])}}
+const condSchema={type:'object',properties:{a:{type:'string',enum:opIds},ap:{type:'number'},op:{type:'string',enum:cmpIds},b:{type:'string',enum:opIds},bp:{type:'number'}},required:['a','op','b']};
+const grpSchema={type:'object',properties:{logic:{type:'string',enum:['and','or']},conds:{type:'array',items:condSchema}},required:['logic','conds']};
+const TOOLS=[
+ {name:'get_chart_state',description:'Grafikteki sembol, zaman dilimi, son indikatör değerleri, son 30 kapanış, mevcut strateji ve son backtest sonucu.',inputSchema:{type:'object',properties:{}},execute:()=>snapshot()},
+ {name:'set_chart',description:'Sembol ve/veya zaman dilimi değiştirir, veriyi yükler ve mevcut stratejiyi yeniden test eder.',inputSchema:{type:'object',properties:{symbol:{type:'string',description:'Ör. BTCUSDT, ETHUSDT, THYAO, AAPL, EURUSD'},timeframe:{type:'string',enum:TF.map(t=>t[0])}}},
+  execute:async({symbol,timeframe})=>{if(symbol){const s=String(symbol).toUpperCase().replace(/[^A-Z0-9]/g,'');if(s){if(![...$('symSel').options].some(o=>o.value===s))$('symSel').insertAdjacentHTML('beforeend',`<option>${s}</option>`);$('symSel').value=s;st.sym=s}}
+   if(timeframe&&TF.some(t=>t[0]===timeframe)){st.tf=timeframe;markTF()}await load();return snapshot()}},
+ {name:'set_strategy',description:'Strateji kurucusunu doldurur ve backtest çalıştırır. Sonuç istatistiklerini döndürür.',inputSchema:{type:'object',properties:{name:{type:'string'},entry:grpSchema,exit:grpSchema,sl:{type:'number',description:'Zarar kes %, 0 = yok'},tp:{type:'number',description:'Kâr al %, 0 = yok'},fee:{type:'number',description:'Komisyon %, varsayılan 0.1'}},required:['name','entry','exit']},
+  execute:s=>{const n={name:String(s.name||'AI stratejisi').slice(0,60),entry:{logic:s.entry.logic==='or'?'or':'and',conds:(s.entry.conds||[]).map(cleanCond)},exit:{logic:s.exit.logic==='and'?'and':'or',conds:(s.exit.conds||[]).map(cleanCond)},sl:Math.max(0,+s.sl||0),tp:Math.max(0,+s.tp||0),fee:s.fee==null?0.1:Math.max(0,+s.fee)};
+   if(!n.entry.conds.length)throw new Error('En az bir AL koşulu gerekli');cur=n;renderConds();return runBT()}},
+ {name:'set_indicators',description:'Grafikteki indikatörleri açar/kapatır ve parametrelerini ayarlar. Yalnızca verilen alanlar değişir.',inputSchema:{type:'object',properties:{ema:{type:'string',description:'ör. "9,21,50" veya "" kapatır'},sma:{type:'string'},bollinger:{type:'string',description:'"20,2"'},supertrend:{type:'string',description:'"10,3"'},rsi:{type:'string'},macd:{type:'string',description:'"12,26,9"'},stoch:{type:'string',description:'"14,3,3"'}}},
+  execute:o=>{const map={ema:['iEMA','pEMA'],sma:['iSMA','pSMA'],bollinger:['iBB','pBB'],supertrend:['iST','pST'],rsi:['iRSI','pRSIp'],macd:['iMACD','pMACDp'],stoch:['iSTO','pSTOp']};
+   for(const k in map)if(o[k]!=null){const v=String(o[k]).trim();$(map[k][0]).checked=!!v;if(v)$(map[k][1]).value=v.replace(/[^0-9.,]/g,'')}drawInd();runBT();return{ok:true}}}];
+const SYS=`Sen "Algoritma Masası" sitesindeki Türkçe konuşan teknik analiz ve algoritmik strateji asistanısın. Kullanıcıya her zaman Türkçe, sade ve samimi cevap ver; kısa paragraflar kullan, gerekirse madde işareti ("- ") kullan, tablo kullanma.
+Araçların var: get_chart_state (önce bununla grafiğe bak), set_chart, set_indicators, set_strategy. Kullanıcı bir strateji isterse set_strategy ile kur (sonuç otomatik test edilir), sonra sonuçları (getiri, al-tut, işlem sayısı, kazanma oranı, en büyük düşüş) yorumla ve gerekirse bir iyileştirme dene. Grafik yorumu istenirse get_chart_state ile gerçek değerlere dayan, uydurma.
+Strateji koşulu: {a, ap, op, b, bp}. Operandlar: close, open, high, low, ema(ap=periyot), sma(ap=periyot), rsi(ap=periyot), macd, macds (MACD sinyal), macdh (histogram), st (Supertrend çizgisi; close>st yükseliş trendi demek), bbu/bbm/bbl (Bollinger üst/orta/alt), stk/std (Stokastik K/D), vol (hacim), vsma(ap=periyot, hacim ortalaması), num (sabit sayı, değeri bp'de veya ap'de). Operatörler: ">" , "<", "xa" (yukarı keser), "xb" (aşağı keser). entry ve exit grupları logic "and" ya da "or" alır. sl/tp yüzde, 0 = kullanılmaz. Yalnızca long (alış) işlemi yapılır; giriş sinyal mumunun kapanışındadır.
+Zaman dilimleri: 15m,30m,1h,4h,1d,1w,1M,1Y. Kripto Binance sembolleri (BTCUSDT gibi) canlı olabilir; BIST, ABD hisseleri ve forex şu an örnek veridir, veri kaynağı "örnek veri" ise bunu kısaca belirt.
+Geçmiş performans gelecek garantisi değildir; yatırım tavsiyesi vermezsin, ama bunu her mesajda tekrarlama, gerektiğinde bir kez söyle.`;
+function bubble(cls,text){const d=document.createElement('div');d.className='m '+cls;d.textContent=text;$('msgs').appendChild(d);$('msgs').scrollTop=1e9;return d}
+async function ask(q){if(busy||!sample||!q.trim())return;busy=true;$('sugg')?.remove();bubble('u',q);hist.push({role:'user',content:q});
+  const out=bubble('a','Düşünüyorum…');ctrl=new AbortController();$('aiSend').textContent='Durdur';
+  const tools=TOOLS.map(t=>({...t,execute:async inp=>{bubble('t',{get_chart_state:'Grafiğe bakıyor…',set_chart:'Grafiği değiştiriyor…',set_strategy:'Stratejiyi kurup test ediyor…',set_indicators:'İndikatörleri ayarlıyor…'}[t.name]);return t.execute(inp||{})}}));
+  try{const msgs=[{role:'user',content:SYS+'\n\nKonuşma başlıyor. Kullanıcının ilk mesajı aşağıda.'},{role:'assistant',content:'Anladım, hazırım.'},...hist];
+    const r=await sample(msgs,{tools,cache:false,signal:ctrl.signal,onText:({text})=>{out.textContent=text;$('msgs').scrollTop=1e9}});
+    out.textContent=r.text;hist.push({role:'assistant',content:r.text});$('msgs').appendChild(out);$('msgs').scrollTop=1e9}
+  catch(e){const m=e&&e.code==='rate_limited'?'Şu an çok fazla istek var, biraz sonra tekrar dene.':e&&e.code==='not_granted'?'Asistan için izin verilmedi.':e&&e.name==='AbortError'?'Durduruldu.':'Bir sorun oldu: '+(e&&e.message||e);out.textContent=(e&&e.text?e.text+'\n\n':'')+m;hist.pop()}
+  busy=false;$('aiSend').textContent='Gönder'}
+$('aiBtn').onclick=()=>{$('ai').hidden=false;$('aiBtn').hidden=true;$('aiIn').focus()};
+$('aiX').onclick=()=>{$('ai').hidden=true;$('aiBtn').hidden=false};
+$('aiF').onsubmit=e=>{e.preventDefault();if(busy){ctrl&&ctrl.abort();return}const q=$('aiIn').value;$('aiIn').value='';ask(q)};
+$('aiIn').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('aiF').requestSubmit()}};
+$('msgs').addEventListener('click',e=>{const b=e.target.closest('.sugg button');if(b)ask(b.textContent)});
+(async()=>{try{if(!window.claude||!claude.use)return;sample=await claude.use('sample');if(sample)$('aiBtn').hidden=false}catch(e){}})();
+}
+</script>
+</body>
+</html>
