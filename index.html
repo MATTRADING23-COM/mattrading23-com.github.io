@@ -110,6 +110,16 @@ footer a:hover{color:var(--gold2)}
 input[type=color]{width:44px;height:36px;min-height:0;padding:3px;border-radius:9px;background:var(--pn);cursor:pointer}
 input[type=color]::-webkit-color-swatch-wrapper{padding:0}input[type=color]::-webkit-color-swatch{border:0;border-radius:6px}
 .pal{display:flex;gap:0;padding:4px;min-height:34px;border-radius:99px}.pal i{display:block;width:14px;height:14px}.pal i:first-child{border-radius:7px 0 0 7px}.pal i:last-child{border-radius:0 7px 7px 0}
+.tools{position:absolute;right:84px;top:8px;z-index:4;display:flex;gap:6px}
+.tools button{min-height:32px;padding:0 12px;font-size:13px;background:rgba(19,17,13,.82);backdrop-filter:blur(6px);border-color:var(--ln2)}
+body.wide main{grid-template-columns:minmax(0,1fr)}body.wide main>aside{display:none}body.wide .charts{border-right:0}
+body.fs{overflow:hidden}
+body.fs #chartBar{position:fixed;top:0;left:0;right:0;z-index:41;background:var(--bg);padding-top:12px;margin:0;border-bottom:1px solid var(--ln)}
+body.fs .charts{position:fixed;inset:var(--barh,0px) 0 0 0;z-index:40;background:var(--bg);overflow-y:auto;border:0}
+body.fs #main{height:calc(100dvh - var(--subs,0px) - var(--barh,0px))}
+body.fs #aiBtn,body.fs #toasts{display:none}
+@media(max-width:1000px){#pnlBtn{display:none}}
+@media(max-width:600px){.tools{right:76px;top:auto;bottom:34px}body.fs #symIn{display:none}body.fs #chartBar{flex-wrap:nowrap;padding-bottom:10px}body.fs #symSel{flex:none;width:120px}body.fs .tfs{flex-wrap:nowrap;overflow-x:auto}body.fs .tfs button{min-width:40px;flex:none}}
 [hidden]{display:none!important}
 nav.tabs{display:flex;flex-wrap:wrap;gap:4px 26px;padding:0 clamp(14px,2.6vw,36px);margin-bottom:14px;border-bottom:1px solid var(--ln)}
 nav.tabs button,nav.tabs button:hover{background:none;border:0;border-bottom:2px solid transparent;border-radius:0;padding:10px 0 12px;min-height:44px;color:var(--mut);box-shadow:none;font-weight:500}
@@ -173,7 +183,7 @@ nav.tabs .on .cnt{background:var(--gold);color:#1a1408}
 </div>
 <main id="vChart" class="view">
   <div class="charts">
-    <div class="wrap"><div id="leg"></div><div id="main"><div id="load">Grafik yükleniyor…</div></div></div>
+    <div class="wrap"><div id="leg"></div><div class="tools"><button id="pnlBtn" type="button" title="Sağ paneli gizle veya göster">Paneli gizle</button><button id="fsBtn" type="button" title="Tam ekran (çıkmak için Esc)">⛶ Tam ekran</button></div><div id="main"><div id="load">Grafik yükleniyor…</div></div></div>
     <div class="sub" id="pRSI"><span class="lbl">RSI</span></div>
     <div class="sub" id="pMACD"><span class="lbl">MACD</span></div>
     <div class="sub" id="pSTO"><span class="lbl">Stokastik</span></div>
@@ -536,6 +546,16 @@ const markTF=()=>document.querySelectorAll('#tfs button').forEach(b=>b.classList
 $('tfs').onclick=e=>{const tf=e.target.dataset.tf;if(!tf)return;st.tf=tf;markTF();load()};
 $('symSel').onchange=e=>{st.sym=e.target.value;load()};
 $('symIn').onkeydown=e=>{if(e.key!=='Enter')return;const s=e.target.value.trim().toUpperCase().replace(/[^A-Z0-9]/g,'');if(!s)return;if(!INFO[s]&&![...$('symSel').options].some(o=>o.value===s))$('symSel').insertAdjacentHTML('beforeend',`<option>${s}</option>`);$('symSel').value=s;st.sym=s;e.target.value='';load()};
+function fsSubs(){let h=0;document.querySelectorAll('.charts .sub').forEach(e=>{if(e.offsetParent!==null)h+=e.offsetHeight});document.body.style.setProperty('--subs',h+'px');document.body.style.setProperty('--barh',$('chartBar').offsetHeight+'px')}
+document.querySelectorAll('aside .ind input').forEach(el=>el.addEventListener('change',()=>setTimeout(fsSubs,0)));addEventListener('resize',fsSubs);
+function setFs(on){document.body.classList.toggle('fs',on);$('fsBtn').textContent=on?'× Tam ekrandan çık':'⛶ Tam ekran';fsSubs();
+  try{if(on&&!document.fullscreenElement&&document.documentElement.requestFullscreen)document.documentElement.requestFullscreen().catch(()=>{});
+      if(!on&&document.fullscreenElement)document.exitFullscreen().catch(()=>{})}catch(e){}}
+$('fsBtn').onclick=()=>setFs(!document.body.classList.contains('fs'));
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&document.body.classList.contains('fs'))setFs(false)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.classList.contains('fs'))setFs(false)});
+function setWide(on){document.body.classList.toggle('wide',on);$('pnlBtn').textContent=on?'Paneli göster':'Paneli gizle';LSset('am.wide',on)}
+$('pnlBtn').onclick=()=>setWide(!document.body.classList.contains('wide'));setWide(!!LS('am.wide',false));
 function lookUI(){$('lkUp').value=LOOK.up;$('lkDn').value=LOOK.dn;$('lkSt').value=LOOK.st;
   document.querySelectorAll('#lkPal button').forEach(b=>b.classList.toggle('on',b.dataset.u===LOOK.up&&b.dataset.d===LOOK.dn))}
 function applyLook(){LSset('am.look',LOOK);mkCandle();if(typeof D!=='undefined'&&D&&D.length){candle.setData(D.map((b,i)=>cBar(b,i)));candle.setMarkers(lastMarks);drawInd()}lookUI()}
