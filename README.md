@@ -12,7 +12,7 @@ Teknik analiz ve algoritmik strateji sitesi (Algoritma Masası): 15 dakikalıkta
 1. Settings → Pages → Build and deployment → Source: **GitHub Actions**.
 2. Ücretsiz GitHub planında Pages yalnız **public** depolarda çalışır (Settings → General → Danger Zone → Change visibility).
 
-Adres: `https://beriltahtali-star.github.io/mattrading/`
+Adres: `https://mattrading23-com.github.io/`
 
 ## Takip listesi, haber terminali ve bildirimler
 

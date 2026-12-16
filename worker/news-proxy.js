@@ -9,7 +9,7 @@
  * tarafında yapıp CORS başlığı ekler. Yalnızca ALLOWED_ORIGINS içindeki sitelere izin verir.
  * Yahoo ve Google Haberler resmi/ücretli bir API değildir; yoğun kullanımda sınırlama olabilir.
  */
-const DEFAULT_ORIGINS = 'https://beriltahtali-star.github.io';
+const DEFAULT_ORIGINS = 'https://mattrading23-com.github.io';
 
 export default {
   async fetch(req, env) {
